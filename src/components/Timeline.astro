@@ -1,12 +1,13 @@
 ---
 import { render } from 'astro:content';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
 import ExtLink from './ExtLink.astro';
 import { href, t, type Lang } from '@/i18n';
 import { getJobs } from '@/lib/content';
 
 interface Props {
   lang: Lang;
-  /** Compact rows (home, résumé) versus full entries with projects and stack. */
+  /** Compact rows (home) versus full entries with projects and stack. */
   compact?: boolean;
   /** Heading level for each organization in the full layout. */
   level?: 2 | 3;
@@ -15,8 +16,10 @@ interface Props {
 const { lang, compact = false, level = 2 } = Astro.props;
 const Org = `h${level}` as const;
 const d = t(lang);
-// The open-ended period is the current role; it gets the single accent dot.
+// The open-ended period is the current role; it gets the live square.
 const isCurrent = (period?: string) => /Present/.test(period ?? '');
+// The chronological marker: the first year in the confirmed period, nothing when there is none.
+const startYear = (period?: string) => period?.match(/\d{4}/)?.[0];
 const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, Content: (await render(job)).Content })));
 ---
 
@@ -25,9 +28,15 @@ const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, 
     <ol class="rows register">
       {jobs.map(({ job }) => (
         <li class:list={{ now: isCurrent(job.data.period) }}>
-          <p class="num when">{job.data.period}</p>
-          <p class="org">{job.data.org}</p>
-          <p class="role">{job.data.role}</p>
+          <p class="year" aria-hidden="true">{startYear(job.data.period)}</p>
+          <div>
+            <p class="org">{job.data.org}</p>
+            <p class="role">{job.data.role}</p>
+          </div>
+          <p class="label when">
+            {isCurrent(job.data.period) && <span class="dot" aria-hidden="true" />}
+            <span class="num">{job.data.period}</span>
+          </p>
         </li>
       ))}
     </ol>
@@ -36,7 +45,13 @@ const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, 
       {jobs.map(({ job, Content }) => (
         <li class="entry">
           <div class="when">
-            {job.data.period && <p class:list={['num', 'period', { now: isCurrent(job.data.period) }]}>{job.data.period}</p>}
+            <p class="year" aria-hidden="true">{startYear(job.data.period)}</p>
+            {job.data.period && (
+              <p class="label period">
+                {isCurrent(job.data.period) && <span class="dot" aria-hidden="true" />}
+                <span class="num">{job.data.period}</span>
+              </p>
+            )}
             {job.data.location && <p class="label">{job.data.location}</p>}
           </div>
           <article>
@@ -59,7 +74,10 @@ const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, 
             {(job.data.caseStudy || job.data.url) && (
               <p class="case links">
                 {job.data.caseStudy && (
-                  <a class="link" href={href(lang, 'engineering', job.data.caseStudy)}>{d.experience.relatedCase}</a>
+                  <a class="link" href={href(lang, 'engineering', job.data.caseStudy)}>
+                    {d.experience.relatedCase}
+                    <ArrowRight aria-hidden="true" />
+                  </a>
                 )}
                 {job.data.url && (
                   <ExtLink href={job.data.url} lang={lang} class="link">{new URL(job.data.url).host}</ExtLink>
@@ -74,40 +92,64 @@ const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, 
 }
 
 <style>
-  /* Compact: a register of posts, the period in its own mono column. */
+  /* The year: a large light numeral, the timeline's rhythm. The current one is lit. */
+  .year {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.5rem, 4vw + 1rem, 4.5rem);
+    letter-spacing: -0.05em;
+    line-height: 0.85;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+
+  .now .year,
+  .entry:has(.dot) .year {
+    color: var(--color-ink);
+  }
+
+  .when,
+  .period {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .now .when {
+    color: var(--color-ink);
+  }
+
+  /* Compact: a register of posts. */
   .rows li {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2xs) var(--gap-columns);
-    padding-block: var(--space-lg);
+    gap: var(--space-sm) var(--gap-columns);
+    padding-block: var(--space-xl);
     align-items: baseline;
   }
 
-  /* The current post: its period in the signal colour. */
-  .now .when,
-  .entry .period.now {
-    color: var(--color-current, var(--color-ink));
-  }
-
   .org {
-    font-family: var(--font-display);
-    font-weight: var(--display-weight);
-    font-size: var(--text-title);
-    letter-spacing: var(--tracking-display);
     max-width: none;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--text-title);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-transform: uppercase;
   }
 
   .rows .role {
-    color: var(--color-ink-2);
-  }
-
-  .when {
+    margin-top: var(--space-2xs);
     color: var(--color-ink-2);
   }
 
   @media (min-width: 48rem) {
     .rows li {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+      grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+    }
+
+    .rows .when {
+      justify-content: flex-end;
     }
   }
 
@@ -115,45 +157,44 @@ const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, 
   .entry {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-md) var(--gap-columns);
-    padding-block: var(--space-2xl);
+    gap: var(--space-lg) var(--gap-columns);
+    padding-block: var(--space-3xl);
   }
 
   .entry:first-child {
-    padding-top: var(--space-lg);
+    padding-top: var(--space-xl);
+  }
+
+  .entry .when {
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+  }
+
+  .entry .period {
+    color: var(--color-ink-2);
+  }
+
+  .org-title {
+    max-width: none;
+    font-size: var(--text-head);
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
   }
 
   h2.org-title {
     font-size: var(--text-section);
   }
 
-  .entry .when {
-    display: grid;
-    gap: var(--space-2xs);
-    align-content: start;
-  }
-
-  .period {
-    font-size: var(--text-md);
-    color: var(--color-ink);
-  }
-
-  .org-title {
-    max-width: none;
-    font-size: var(--text-head);
-    text-transform: none;
-    line-height: 1.1;
-    text-wrap: balance;
-  }
-
   .entry .role {
-    margin-top: var(--space-xs);
+    margin-top: var(--space-md);
     font-size: var(--text-lead);
     font-weight: 500;
   }
 
   .summary {
-    margin-top: var(--space-md);
+    margin-top: var(--space-lg);
     color: var(--color-ink-2);
   }
 
@@ -161,24 +202,28 @@ const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, 
     max-width: 65ch;
   }
 
+  .summary :global(p + p) {
+    margin-top: var(--space-sm);
+  }
+
   .projects {
-    margin-top: var(--space-lg);
-    border: var(--rule-hair) solid var(--color-rule);
+    margin-top: var(--space-xl);
+    border-top: var(--rule-hair) solid var(--color-rule);
   }
 
   .projects > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xs) var(--space-lg);
-    padding: var(--space-sm) var(--space-md);
-  }
-
-  .projects > div + div {
-    border-top: var(--rule-hair) solid var(--color-rule-2);
+    padding-block: var(--space-md);
+    border-bottom: var(--rule-hair) solid var(--color-rule-2);
   }
 
   .projects dt {
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
   }
 
   .projects dd {
@@ -188,7 +233,7 @@ const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, 
 
   .entry .tags,
   .case {
-    margin-top: var(--space-lg);
+    margin-top: var(--space-xl);
   }
 
   @media (min-width: 48rem) {
@@ -200,6 +245,18 @@ const jobs = await Promise.all((await getJobs(lang)).map(async (job) => ({ job, 
   @media (min-width: 60rem) {
     .entry {
       grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    }
+
+    .entry .when {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-xl));
+      align-self: start;
+    }
+  }
+
+  @media print {
+    .year {
+      display: none;
     }
   }
 </style>

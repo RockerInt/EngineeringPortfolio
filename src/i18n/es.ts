@@ -3,7 +3,7 @@ import type { Dict } from './en';
 /** Copy en español: adaptado, no traducido literalmente. */
 export const es: Dict = {
   role: 'Software Engineer & Digital Solutions Architect',
-  statement: ['Ingeniería de sistemas.', 'Experiencias digitales.'],
+  statement: ['Ingeniería de sistemas', 'Experiencias digitales'],
   valueProp:
     'Diseño la arquitectura, desarrollo y construyo productos digitales: desde plataformas de software escalables y sistemas distribuidos hasta experiencias web de alta calidad.',
   location: 'Bogotá, Colombia',
@@ -56,13 +56,13 @@ export const es: Dict = {
   },
 
   skills: [
-    { label: 'Backend', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'Node.js'] },
-    { label: 'Arquitectura', items: ['Domain-Driven Design', 'Clean Architecture', 'CQRS', 'Specification', 'Unit of Work', 'Arquitectura modular'] },
+    { label: 'Arquitectura de software', items: ['Domain-Driven Design', 'Clean Architecture', 'CQRS', 'Specification', 'Unit of Work', 'Arquitectura modular'] },
+    { label: 'Ingeniería backend', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'Node.js'] },
     { label: 'Sistemas distribuidos', items: ['Kafka', 'Arquitectura orientada a eventos', 'Microservicios'] },
-    { label: 'Datos', items: ['SQL Server', 'Oracle', 'MySQL', 'PostgreSQL', 'MongoDB', 'DynamoDB', 'EF Core', 'Dapper'] },
-    { label: 'Frontend', items: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Angular'] },
-    { label: 'Infraestructura', items: ['Docker', 'Kubernetes', 'CI/CD', 'Azure DevOps', 'AWS', 'Terraform'] },
-    { label: 'Prácticas', items: ['Git', 'Scrum', 'Testing', 'Observabilidad'] },
+    { label: 'Datos y persistencia', items: ['SQL Server', 'Oracle', 'MySQL', 'PostgreSQL', 'MongoDB', 'DynamoDB', 'EF Core', 'Dapper'] },
+    { label: 'Cloud y DevOps', items: ['Docker', 'Kubernetes', 'CI/CD', 'Azure DevOps', 'AWS', 'Terraform'] },
+    { label: 'Ingeniería frontend', items: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Angular'] },
+    { label: 'Prácticas de ingeniería', items: ['Git', 'Scrum', 'Testing', 'Observabilidad'] },
   ],
 
   education: {
@@ -113,6 +113,7 @@ export const es: Dict = {
     description:
       'Portafolio de Jonathan Jiménez, ingeniero de software en Bogotá: backend, .NET, arquitectura de software, sistemas distribuidos y experiencias digitales.',
     cta: { work: 'Explorar mi trabajo', resume: 'Ver hoja de vida', contact: 'Contactar' },
+    hero: { now: 'Actualmente', at: 'en', scroll: 'Desplazar' },
     spec: {
       label: 'Ficha de perfil',
       rows: [
@@ -154,7 +155,7 @@ export const es: Dict = {
     description:
       'Perfil profesional de Jonathan Jiménez: del desarrollo full stack a la ingeniería backend, la arquitectura de software y los sistemas distribuidos, además de experiencias digitales.',
     label: 'Acerca de',
-    heading: 'Construyo sistemas de software y las experiencias digitales con las que las personas llegan a ellos.',
+    heading: 'Construyo sistemas de software y las experiencias digitales con las que las personas llegan a ellos',
     intro: [
       'Soy ingeniero de software en Bogotá, Colombia, con más de una década de experiencia construyendo software para empresas privadas y entidades públicas.',
       'Mi perfil es full stack, pero hoy mi foco está en la ingeniería backend, la arquitectura de software y los sistemas distribuidos, principalmente en el ecosistema .NET. También diseño y construyo sitios web y experiencias digitales, lo que me mantiene cerca de la parte del producto que las personas realmente ven.',
@@ -212,7 +213,7 @@ export const es: Dict = {
     description:
       'Trayectoria profesional de Jonathan Jiménez: Alwon, Weelo / Million and Up / Hola Car Rentals, Aportes en Línea y Evolution Technologies Group.',
     label: 'Experiencia',
-    heading: 'Trayectoria profesional.',
+    heading: 'Trayectoria profesional',
     lead: 'Organizaciones, cargos y los proyectos en los que trabajé dentro de cada una.',
     projects: 'Proyectos',
     relatedCase: 'Caso de estudio relacionado',
@@ -224,11 +225,20 @@ export const es: Dict = {
     description:
       'Casos de estudio de ingeniería: trabajo profesional de plataforma en Alwon y DSR.Architecture, un framework personal de arquitectura .NET en desarrollo.',
     label: 'Ingeniería',
-    heading: 'Ingeniería y arquitectura de software.',
+    heading: 'Ingeniería y arquitectura de software',
     lead: 'Backend, arquitectura y sistemas distribuidos, mostrados a través del trabajo profesional que puedo divulgar y de un framework personal cuyas decisiones de diseño son públicas.',
     casesLabel: 'Casos de estudio',
     relatedLabel: 'Construido sobre DSR.Architecture',
     relatedText: 'Dos repositorios públicos aplican el framework a aplicaciones concretas. Viven en Código abierto.',
+    system: {
+      framework: 'Framework',
+      application: 'Aplicación',
+      uses: 'Usa',
+      packages: {
+        dsrwebapp: ['Domain', 'Application', 'Persistence', 'TryCatch'],
+        userpermissionapi: ['Tipos base', 'Repositorios', 'Unidad de trabajo'],
+      } as Record<string, string[]>,
+    },
     focusLabel: 'Áreas de enfoque',
     focus: [
       { title: 'Ingeniería backend', text: 'APIs y servicios en C# y .NET, con atención al pipeline de aplicación: validación, transacciones, logging y manejo de errores.' },
@@ -243,7 +253,7 @@ export const es: Dict = {
     description:
       'Sitios web y experiencias digitales de Jonathan Jiménez: Legado\'s, Auténtico Café y un portafolio de producción audiovisual.',
     label: 'Experiencias digitales',
-    heading: 'Sitios construidos alrededor de una historia.',
+    heading: 'Sitios construidos alrededor de una historia',
     lead: 'Marca, contenido y producto llevados hasta la implementación frontend. Cada proyecto está publicado y enlazado.',
     capabilitiesLabel: 'Lo que construyo',
     cta: '¿Tienes un sitio o producto en mente?',
@@ -254,7 +264,7 @@ export const es: Dict = {
     description:
       'Repositorios públicos seleccionados de Jonathan Jiménez: DSR.Architecture, DsrWebApp y UserPermissionApi.',
     label: 'Código abierto',
-    heading: 'Repositorios seleccionados.',
+    heading: 'Repositorios seleccionados',
     lead: 'Una selección curada, no un espejo de mi perfil de GitHub. Cada uno está aquí porque muestra una parte concreta de cómo diseño software backend.',
     demonstrates: 'Qué demuestra',
     allRepos: 'Todo lo demás está en GitHub',
@@ -284,7 +294,7 @@ export const es: Dict = {
     title: 'Contacto — Jonathan Jiménez',
     description: 'Ponte en contacto con Jonathan Jiménez por correo, LinkedIn o GitHub.',
     label: 'Contacto',
-    heading: 'Hablemos.',
+    heading: 'Hablemos',
     lead: 'Para cargos de ingeniería, conversaciones de arquitectura o un sitio web que quieras construir, el correo es la mejor forma de escribirme.',
     channels: [
       { name: 'Email', text: 'La forma más directa de escribirme.', handle: 'contact@jjimenez.net' },
@@ -324,6 +334,7 @@ export const es: Dict = {
       items: ['Agregados', 'Entidades', 'Objetos de valor', 'Eventos de dominio', 'Result', 'Especificaciones'],
     },
     planned: { name: 'Planeado', text: 'Aún no está en el repositorio.', items: ['Outbox', 'Event Sourcing'] },
+    legend: { title: 'Convenciones', built: 'En el repositorio', planned: 'Planeado, no construido', direction: 'Las dependencias apuntan hacia adentro' },
   },
   cta: {
     label: 'Contacto',
@@ -341,7 +352,7 @@ export const es: Dict = {
   notFound: {
     title: 'Página no encontrada — Jonathan Jiménez',
     code: '404',
-    heading: 'Esta página no existe.',
+    heading: 'Esta página no existe',
     text: 'Puede que la dirección sea incorrecta o que la página haya cambiado de lugar.',
     home: 'Volver al inicio',
   },

@@ -21,18 +21,18 @@ const a = d.about;
     <Portrait slot="aside" lang={lang} sizes="(min-width: 60rem) 26vw, 20rem" eager />
   </PageHero>
 
-  <Section label={d.home.intro.label}>
+  <Section index={1} label={d.home.intro.label}>
     <div class="intro">
       {a.intro.map((p, i) => <p class:list={{ first: i === 0 }}>{p}</p>)}
     </div>
   </Section>
 
-  <Section label={a.pathLabel} title={a.pathTitle} band>
+  <Section index={2} label={a.pathLabel} title={a.pathTitle} band>
     <ol class="path register">
       {
         a.path.map((step) => (
           <li>
-            <p class="num">{step.period}</p>
+            <p class="period">{step.period}</p>
             <h3>{step.title}</h3>
             <p class="text">{step.text}</p>
           </li>
@@ -42,11 +42,12 @@ const a = d.about;
     <p class="more"><a class="link" href={href(lang, 'experience')}>{a.cta}</a></p>
   </Section>
 
-  <Section label={a.philosophyLabel} title={a.philosophyTitle}>
+  <Section index={3} label={a.philosophyLabel} title={a.philosophyTitle}>
     <ol class="principles">
       {
-        a.philosophy.map((item) => (
+        a.philosophy.map((item, i) => (
           <li>
+            <p class="label num" aria-hidden="true">P.{String(i + 1).padStart(2, '0')}</p>
             <h3>{item.title}</h3>
             <p class="text">{item.text}</p>
           </li>
@@ -55,7 +56,7 @@ const a = d.about;
     </ol>
   </Section>
 
-  <Section label={a.backgroundLabel}>
+  <Section index={4} label={a.backgroundLabel} band>
     <Background lang={lang} />
   </Section>
 
@@ -77,9 +78,12 @@ const a = d.about;
 
   /* The opening sentence is the section: a statement across the sheet. */
   .intro .first {
-    font-size: var(--text-section);
-    line-height: 1.12;
-    letter-spacing: -0.01em;
+    max-width: 30ch;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-head);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
     color: var(--color-ink);
   }
 
@@ -91,8 +95,21 @@ const a = d.about;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xs) var(--gap-columns);
-    padding-block: var(--space-lg);
+    padding-block: var(--space-xl);
     align-items: baseline;
+  }
+
+  .period {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-2xl);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-2);
+  }
+
+  .path h3 {
+    text-transform: uppercase;
   }
 
   .text {
@@ -103,15 +120,36 @@ const a = d.about;
   .principles {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    border-top: var(--rule-heavy) solid var(--color-rule);
+    border-top: var(--rule-hair) solid var(--color-ink);
   }
 
   .principles li {
     display: grid;
-    gap: var(--space-sm);
+    gap: var(--space-md);
     align-content: start;
-    padding-block: var(--space-lg);
+    padding-block: var(--space-xl);
     border-bottom: var(--rule-hair) solid var(--color-rule-2);
+  }
+
+  .principles h3 {
+    min-height: 2.3em;
+    text-transform: uppercase;
+  }
+
+  /* Asymmetric: the statement holds the left, the detail drops in from the right. */
+  @media (min-width: 60rem) {
+    .intro {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      row-gap: var(--space-2xl);
+    }
+
+    .intro .first {
+      grid-column: 1 / span 9;
+    }
+
+    .intro p + p {
+      grid-column: 7 / span 6;
+    }
   }
 
   @media (min-width: 60rem) {

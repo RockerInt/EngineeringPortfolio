@@ -10,10 +10,10 @@ const es = t('es').notFound;
 <Base lang="en" title={en.title}>
   <section class="section">
     <div class="container nf">
-      <p class="num code" aria-hidden="true">{en.code}</p>
+      <p class="code" aria-hidden="true">{en.code}</p>
       <h1>{en.heading}</h1>
       <p class="lead">{en.text}</p>
-      <p class="lead" lang="es">{es.heading} {es.text}</p>
+      <p class="lead" lang="es">{es.heading}. {es.text}</p>
       <div class="btn-row">
         <a class="btn btn-primary" href={href('en', 'home')}>{en.home}</a>
         <a class="btn" href={href('es', 'home')} lang="es" hreflang="es">{es.home}</a>
@@ -34,7 +34,11 @@ const es = t('es').notFound;
   }
 
   .code {
-    font-size: var(--text-xl);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-mega);
+    letter-spacing: -0.06em;
+    line-height: 0.8;
     color: var(--color-muted);
   }
 

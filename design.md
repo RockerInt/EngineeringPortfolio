@@ -1,3 +1,5 @@
+> **Superseded (2026-12-03).** The site now follows the Dark Experimental Engineering system in [`docs/design/GLOBAL_REDESIGN.md`](docs/design/GLOBAL_REDESIGN.md). This file records the previous Hallmark/Ribbon system and is kept for history only.
+
 # Design: Jonathan Jiménez, engineering portfolio
 
 The locked system. Every Hallmark run reads this first and pages share it. Change it on purpose; the file is the rule.

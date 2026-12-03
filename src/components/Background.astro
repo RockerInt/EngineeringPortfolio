@@ -49,10 +49,12 @@ const { education, languages } = t(Astro.props.lang);
   th {
     padding-block: var(--space-xl) var(--space-sm);
     border-bottom: var(--rule-heavy) solid var(--color-rule);
-    font-family: var(--font-display);
-    font-weight: var(--display-weight);
-    font-size: var(--text-title);
-    letter-spacing: var(--tracking-display);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-muted);
   }
 
   tbody:first-child th {
@@ -67,12 +69,14 @@ const { education, languages } = t(Astro.props.lang);
   }
 
   .school {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-ink);
   }
 
   .num {
+    font-size: var(--text-sm);
     white-space: nowrap;
   }
 

@@ -28,7 +28,7 @@ const isExternal = (url: string) => url.startsWith('http');
           c.channels.map((channel, i) => (
             <li>
               <a href={urls[i]} target={isExternal(urls[i]!) ? '_blank' : undefined} rel={isExternal(urls[i]!) ? 'noopener noreferrer' : undefined}>
-                <span class="name">{channel.name}</span>
+                <span class="name label"><span class="num">{String(i + 1).padStart(2, '0')}</span> {channel.name}</span>
                 <span class="handle">{channel.handle}</span>
                 <span class="text">{channel.text}</span>
                 {isExternal(urls[i]!) && <ArrowUpRight aria-hidden="true" />}
@@ -41,7 +41,7 @@ const isExternal = (url: string) => url.startsWith('http');
     </div>
   </section>
 
-  <Section label={c.forLabel} band>
+  <Section index={2} label={c.forLabel} band>
     <ul class="reasons register">
       {c.for.map((item) => <li>{item}</li>)}
     </ul>
@@ -55,38 +55,30 @@ const isExternal = (url: string) => url.startsWith('http');
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-2xs) var(--gap-columns);
     align-items: baseline;
-    padding: var(--space-md);
+    padding: var(--space-xl) 0;
     text-decoration: none;
     transition: background-color var(--dur-short) var(--ease-out);
-  }
-
-  .channels a:hover {
-    background: var(--color-paper-3);
-  }
-
-  .channels a:active {
-    background: var(--color-paper-2);
-  }
-
-  .name {
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--color-muted);
   }
 
   .handle {
     grid-column: 1;
     font-family: var(--font-display);
-    font-weight: var(--display-weight);
-    font-size: var(--text-2xl);
-    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-display);
+    font-size: var(--text-head);
+    letter-spacing: -0.035em;
+    line-height: 1;
     overflow-wrap: anywhere;
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+
+  .channels a:hover .handle {
+    transform: translateX(var(--space-xs));
   }
 
   /* On a phone the address must stay on one line: it is the thing to copy. */
   @media (max-width: 40rem) {
     .handle {
-      font-size: var(--text-md);
+      font-size: var(--text-lg);
     }
   }
 
@@ -105,7 +97,11 @@ const isExternal = (url: string) => url.startsWith('http');
 
   .reasons li {
     padding-block: var(--space-lg);
-    font-size: var(--text-lead);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-title);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
   /* Three reasons, one row across the page, parted by hairlines. */

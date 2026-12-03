@@ -10,10 +10,14 @@ interface Props {
 const { lang, page = 'home', sub } = Astro.props;
 const target = otherLang(lang);
 const d = t(lang);
+// Visually a two-state switch (current / other); for assistive tech, one link to the other language.
+const order = [lang, target].toSorted();
 ---
 
 <a class="lang" href={href(target, page, sub)} hreflang={target} lang={target}>
-  <span aria-hidden="true">{d.nav.switchTo}</span>
+  <span aria-hidden="true">
+    {order.map((l, i) => <>{i > 0 && <span class="sep">/</span>}<span class:list={{ on: l === lang }}>{l.toUpperCase()}</span></>)}
+  </span>
   <span class="sr-only">{d.nav.switchLabel}</span>
 </a>
 
@@ -22,21 +26,29 @@ const d = t(lang);
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding-inline: var(--space-md);
+    padding-inline: var(--space-sm);
     border: var(--rule-hair) solid var(--color-rule);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-muted);
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color var(--dur-micro) var(--ease-out);
+    transition:
+      border-color var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out);
   }
 
   .lang:hover {
-    background: var(--color-paper);
+    border-color: var(--color-ink);
+    color: var(--color-ink);
   }
 
-  .lang:active {
-    transform: translateY(1px);
+  .on {
+    color: var(--color-ink);
+  }
+
+  .sep {
+    margin-inline: var(--space-2xs);
   }
 </style>

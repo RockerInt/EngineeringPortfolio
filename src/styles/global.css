@@ -1,60 +1,141 @@
-/* Hallmark · shape: Map / Diagram · genre: atmospheric · theme: Ribbon (by request) · redesign: full
- * hero: Banner, Settled (/), Settled (/es) · nav: edge-aligned · footer: statement · imagery: screenshots 3 (the owner's captures, natural), portrait muted · signature: the DSR.Architecture layers as a machined panel, the hour drawn as a black sky with one amber horizon behind the home hero and the footer · ribbon: two-in-the-morning
- * axes: dark/grotesk-sans/warm · posture: committed · contrast: pass · fold: pass · job: hire · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V5 · weakest: S, the theme's instrument is a sleep mixer; here the machined panel holds the architecture drawing instead of faders, and no control pretends to work */
-/* Hallmark · waive 8 · the page order is the owner's content sequence · a redesign keeps the portfolio's sections and recomposes each one */
-/* Hallmark · waive 49b · project names and one profile address, two lines at most at 320px · Audiovisual Portfolio and the LinkedIn address are real names that cannot shorten */
-/* Hallmark · waive 38iii · one sentence of the home statement, whole, in 600 and full ink over the rest in 400 a step dimmer · the owner asked for the first sentence heavier and the rest dimmer, as on the published site */
-/* Hallmark · dismissed 77 · the inner pages hold one register each (a timeline, a repository list, three channels); the count is the owner's content, not a landing strip */
-/* Hallmark · dropped {href(lang, 'engineering')}, {href(lang, 'digital')} · not lost: both links still render on the home page, from the restored Two lines of work list */
-/* Hallmark · dropped eyebrow labels over section heads · 54 names them; each plain label is now the heading and the old title its lead line */
+/* Dark Experimental Engineering — global primitives. Tokens: tokens.css. Motion: motion.css.
+   Rationale and rules: docs/design/GLOBAL_REDESIGN.md. */
 @import url('./tokens.css');
 @import url('./base.css');
 @import url('./motion.css');
 
-/* ---------- Base additions ---------- */
-h1,
-h2 {
-  text-transform: var(--head-case, none);
-  line-height: 1.02;
+/* ---------- Atmosphere ---------- */
+/* Fine generated grain over the whole site: one fixed layer, never intercepts input. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px;
+  opacity: 0.035;
+  pointer-events: none;
 }
 
-h2 {
-  letter-spacing: var(--tracking-section, var(--tracking-display));
+/* Static light: the hero's fallback and the backdrop of page heads, the closing CTA and the footer. */
+.atmos {
+  position: relative;
+  isolation: isolate;
 }
 
-h4 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
-  font-synthesis: none;
-  letter-spacing: var(--tracking-display);
-  font-size: var(--text-title);
-  line-height: 1.2;
-  overflow-wrap: break-word;
-  min-width: 0;
+.atmos::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 70% at 78% 20%, rgb(255 255 255 / 0.07), transparent 70%),
+    radial-gradient(40% 50% at 12% 100%, rgb(255 255 255 / 0.035), transparent 70%);
+  pointer-events: none;
 }
 
-ul,
-ol,
-dl,
-dd,
-figure {
-  margin: 0;
+/* ---------- Layout ---------- */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
-ul,
-ol {
-  padding: 0;
-  list-style: none;
+.section {
+  padding-block: var(--section-gap);
 }
 
-strong {
-  font-weight: 500;
+.section:not(.band) + .section:not(.band) {
+  padding-top: 0;
 }
 
-a {
-  transition: color var(--dur-micro) var(--ease-out);
+/* Tonal variation: one surface step up, hairlines at both edges. */
+.band {
+  background: var(--color-paper-2);
+  border-block: var(--rule-hair) solid var(--color-rule-2);
+}
+
+/* ---------- Section head: identifier, monumental title, lead ---------- */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg) var(--gap-columns);
+  margin-bottom: clamp(var(--space-2xl), 7vw, var(--space-3xl));
+}
+
+.head .lead {
+  color: var(--color-ink-2);
+}
+
+@media (min-width: 60rem) {
+  .head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+  }
+
+  .head > .ident {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A title built on one long unbroken name (DSR.Architecture) scales with the screen instead of breaking mid-word. */
+.head h2.tight {
+  max-width: none;
+  font-size: clamp(1.75rem, 5vw, var(--text-section));
+  overflow-wrap: normal;
+}
+
+/* The identifier: an index, a running hairline, a mono label. */
+.ident {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-sm);
+}
+
+.ident::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-rule);
+  order: 1;
+}
+
+.ident > :last-child:not(:first-child) {
+  order: 2;
+}
+
+/* ---------- Type helpers ---------- */
+.label,
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.lead {
+  max-width: 52ch;
+  font-size: var(--text-lead);
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--color-ink-2);
+}
+
+.more {
+  margin-top: var(--space-xl);
 }
 
 .sr-only {
@@ -70,11 +151,11 @@ a {
   position: fixed;
   top: var(--space-sm);
   left: var(--space-sm);
-  z-index: var(--z-modal);
+  z-index: calc(var(--z-modal) + 1);
   padding: var(--space-sm) var(--space-md);
   background: var(--color-ink);
-  color: var(--color-accent-ink);
-  font-weight: 500;
+  color: var(--color-paper);
+  font-weight: 600;
   transform: translateY(-300%);
 }
 
@@ -82,81 +163,14 @@ a {
   transform: none;
 }
 
-/* ---------- Sections ---------- */
-.section {
-  padding-block: var(--section-gap-s);
-}
-
-.section + .section {
-  padding-top: 0;
-}
-
-/* The first section starts close under a Banner hero. */
-.hero + .section,
-.page-hero + .section {
-  padding-top: var(--space-3xl);
-}
-
-/* A register sheet: one step darker, its own padding on both sides. */
-.band,
-.section + .band,
-.band + .section {
-  padding-block: var(--section-gap-s);
-}
-
-.hero + .band {
-  padding-top: var(--space-3xl);
-}
-
-.band {
-  background: var(--color-paper-2);
-  border-block: var(--rule-hair) solid var(--color-rule-2);
-}
-
-.head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg) var(--gap-columns);
-  margin-bottom: var(--space-2xl);
-}
-
-.head .lead {
-  color: var(--color-ink-2);
-}
-
-@media (min-width: 60rem) {
-  .head {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    justify-content: space-between;
-    align-items: end;
-  }
-}
-
-/* ---------- Type helpers ---------- */
-.label {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-muted);
-}
-
-.code {
-  font-family: var(--font-outlier);
-  font-size: var(--text-sm);
-}
-
-.num {
-  font-family: var(--font-num, var(--font-outlier));
-  font-weight: 500;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.muted {
-  color: var(--color-ink-2);
-}
-
-.more {
-  margin-top: var(--space-xl);
+/* A live state: a small square that breathes. Used only for states that are true (the current role, a project in development). */
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--color-current);
+  animation: pulse 2.4s var(--ease-in-out) infinite;
 }
 
 /* ---------- Controls ---------- */
@@ -164,31 +178,39 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-xs);
-  min-height: var(--control-h, 48px);
+  gap: var(--space-sm);
+  min-height: var(--control-h);
   padding: var(--space-sm) var(--space-lg);
   border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  background: var(--btn-bg, transparent);
-  box-shadow: var(--btn-shadow, none);
+  background: transparent;
   color: var(--color-ink);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color var(--dur-micro) var(--ease-out),
-    color var(--dur-micro) var(--ease-out);
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
 }
 
 .btn svg {
   width: 1rem;
   height: 1rem;
   flex: none;
+  transition: transform var(--dur-short) var(--ease-out);
 }
 
 .btn:hover {
-  background: var(--color-paper-3);
+  border-color: var(--color-ink);
+}
+
+.btn:hover svg {
+  transform: translate(2px, -2px);
 }
 
 .btn:active {
@@ -202,12 +224,8 @@ a {
 }
 
 .btn-primary:hover {
-  background: color-mix(in oklab, var(--color-accent) 82%, var(--color-ink));
-}
-
-.btn[aria-disabled='true'] {
-  opacity: 0.55;
-  cursor: not-allowed;
+  background: transparent;
+  color: var(--color-ink);
 }
 
 .btn-row {
@@ -217,28 +235,27 @@ a {
   gap: var(--space-sm) var(--space-md);
 }
 
+/* Magnetic targets (scripts/magnetic.ts) move by transform only; each target's own transition list eases it. */
 .link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2xs);
-  font-weight: 500;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
   text-decoration: underline;
-  text-decoration-color: var(--color-link-rule, currentColor);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-decoration-color: var(--color-link-rule);
+  text-underline-offset: 0.5em;
 }
 
 .link:hover {
   text-decoration-color: var(--color-ink);
 }
 
-.link:active {
-  color: var(--color-ink-2);
-}
-
 .link svg {
-  width: 1em;
-  height: 1em;
+  width: 1.1em;
+  height: 1.1em;
   flex: none;
 }
 
@@ -248,39 +265,40 @@ a {
   gap: var(--space-sm) var(--space-lg);
 }
 
-/* ---------- Stack lists: a typeset line ---------- */
+/* ---------- Stack lists: one mono line, slash-separated ---------- */
 .tags {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--space-xs);
-  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   color: var(--color-ink-2);
 }
 
 .tag:not(:last-child)::after {
-  content: ',';
+  content: ' /';
+  color: var(--color-muted);
 }
 
-/* ---------- Title block (definition rows) ---------- */
+/* ---------- Spec: command-style definition rows ---------- */
 .spec {
-  border: var(--rule-hair) solid var(--color-rule);
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
 
 .spec > div {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  grid-template-columns: minmax(7rem, 2fr) minmax(0, 5fr);
   gap: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
   align-items: baseline;
 }
 
-.spec > div + div {
-  border-top: var(--rule-hair) solid var(--color-rule-2);
-}
-
 .spec dt {
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
   color: var(--color-muted);
 }
 
@@ -288,13 +306,12 @@ a {
   font-size: var(--text-sm);
 }
 
-/* ---------- Figures: rounded, unbordered ---------- */
+/* ---------- Figures: square, hairline, corner ticks ---------- */
 .fig {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-figure);
-  background: var(--color-paper-2);
-  outline: var(--rule-hair) solid color-mix(in oklab, var(--color-ink) 8%, transparent);
+  background: var(--color-paper-3);
+  outline: var(--rule-hair) solid var(--color-rule);
   outline-offset: -1px;
 }
 
@@ -302,78 +319,38 @@ a {
   width: 100%;
 }
 
-.fig + figcaption,
+/* Four corner marks, like a plotter frame. One pseudo-element, eight gradients. */
+.ticks {
+  position: relative;
+  --tick: 12px;
+  --tick-c: var(--color-ink);
+}
+
+.ticks::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tick-c), var(--tick-c)) top left / var(--tick) 1px,
+    linear-gradient(var(--tick-c), var(--tick-c)) top left / 1px var(--tick),
+    linear-gradient(var(--tick-c), var(--tick-c)) top right / var(--tick) 1px,
+    linear-gradient(var(--tick-c), var(--tick-c)) top right / 1px var(--tick),
+    linear-gradient(var(--tick-c), var(--tick-c)) bottom left / var(--tick) 1px,
+    linear-gradient(var(--tick-c), var(--tick-c)) bottom left / 1px var(--tick),
+    linear-gradient(var(--tick-c), var(--tick-c)) bottom right / var(--tick) 1px,
+    linear-gradient(var(--tick-c), var(--tick-c)) bottom right / 1px var(--tick);
+  background-repeat: no-repeat;
+}
+
 figcaption.label {
   margin-top: var(--space-sm);
 }
 
-/* Photographs: the night held still, muted toward sepia. */
-.photo img {
-  filter: saturate(0.65) contrast(0.97) sepia(0.14);
-}
-
-/* A machined panel, lit from above: the drawing sits in it. */
-.sheet {
-  border-radius: var(--radius-card);
-  background: linear-gradient(var(--color-paper-2), var(--color-paper-3));
-  box-shadow: var(--edge-light), var(--shadow-panel);
-}
-
-/* ---------- The night: the hour drawn as light (home hero, footer) ---------- */
-.night {
-  --color-paper: var(--color-band);
-  --color-paper-2: var(--night-paper-2);
-  --color-paper-3: var(--night-paper-3);
-  --color-ink: var(--color-band-ink);
-  --color-ink-2: var(--night-ink-2);
-  --color-muted: var(--night-muted);
-  --color-rule: var(--night-rule);
-  --color-rule-2: var(--night-rule-2);
-  --color-accent: var(--night-accent);
-  --color-accent-ink: var(--night-accent-ink);
-  --color-focus: var(--color-band-ink);
-  --color-link-rule: var(--night-link-rule);
-  --edge-light: var(--night-edge-light);
-  --shadow-part: var(--night-shadow-part);
-  /* Composite roles resolve where they are declared, so the night restates them. */
-  --btn-bg: linear-gradient(var(--night-paper-2), var(--night-paper-3));
-  --btn-shadow: var(--night-edge-light), var(--night-shadow-part);
-  --color-current: var(--night-accent);
-  position: relative;
-  isolation: isolate;
-  color: var(--color-ink);
-  background: linear-gradient(180deg, var(--night-sky) 0%, var(--color-band) 62%, var(--night-land) 100%);
-}
-
-/* Fine generated grain over the night only. */
-.night::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px;
-  mix-blend-mode: soft-light;
-  opacity: 0.4;
-  pointer-events: none;
-}
-
-/* The horizon: one long soft line of light where the night meets the page. */
-.night::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--night-horizon) 30%, var(--night-horizon) 70%, transparent);
-  pointer-events: none;
-}
-
-/* ---------- Register rows ---------- */
+/* ---------- Registers: ruled lists ---------- */
 .register {
-  border-top: var(--rule-heavy) solid var(--color-rule);
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
 
 .register > li,
@@ -383,8 +360,8 @@ figcaption.label {
 
 /* ---------- Prose (markdown case studies) ---------- */
 .prose {
-  max-width: min(68ch, 36em);
-  line-height: 1.65;
+  max-width: min(68ch, 38em);
+  line-height: 1.7;
 }
 
 .prose > * + * {
@@ -396,6 +373,7 @@ figcaption.label {
   margin-top: var(--space-2xl);
   padding-top: var(--space-lg);
   border-top: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-head);
 }
 
 .prose h2:first-child {
@@ -419,18 +397,22 @@ figcaption.label {
   list-style: square;
 }
 
+.prose li::marker {
+  color: var(--color-muted);
+}
+
 .prose a {
   text-decoration: underline;
+  text-decoration-color: var(--color-link-rule);
 }
 
 .prose a:hover {
-  text-decoration-color: transparent;
+  text-decoration-color: var(--color-ink);
 }
 
 .prose code {
-  font-family: var(--font-outlier);
-  font-weight: 500;
-  font-size: 0.9em;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
 }
 
 /* ---------- Print (also used to generate the résumé PDFs) ---------- */
@@ -453,6 +435,8 @@ figcaption.label {
     line-height: 1.45;
   }
 
+  body::after,
+  .atmos::before,
   .site-header,
   .site-footer,
   .skip-link,
@@ -460,6 +444,7 @@ figcaption.label {
   .no-print,
   .btn-row,
   .crumbs,
+  .ident,
   .case {
     display: none !important;
   }
@@ -472,8 +457,7 @@ figcaption.label {
     max-width: none;
   }
 
-  .band,
-  .sheet {
+  .band {
     background: none;
     border: 0;
   }
@@ -489,7 +473,6 @@ figcaption.label {
     font-size: 1rem !important;
   }
 
-  .summary :is(p),
   .entry .summary {
     margin-top: var(--space-2xs) !important;
   }
@@ -500,6 +483,7 @@ figcaption.label {
   }
 
   .page-hero {
+    min-height: 0 !important;
     padding-block: 0 var(--space-sm) !important;
     border: 0 !important;
   }
@@ -551,9 +535,20 @@ figcaption.label {
     padding-block: var(--space-2xs) !important;
   }
 
+  .groups {
+    display: block !important;
+  }
+
   .groups > div {
+    display: grid !important;
     grid-template-columns: 10rem minmax(0, 1fr) !important;
-    padding-block: var(--space-2xs) !important;
+    padding: var(--space-2xs) 0 !important;
+    border: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .groups .idx {
+    display: none !important;
   }
 
   .background th,

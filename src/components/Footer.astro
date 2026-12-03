@@ -14,97 +14,113 @@ const { lang, page, sub } = Astro.props;
 const d = t(lang);
 ---
 
-<footer class="site-footer night">
+<footer class="site-footer atmos">
   <div class="container">
-    <p class="statement">{d.statement[0]}<br />{d.statement[1]}</p>
+    <p class="statement">
+      <span>{d.statement[0]}</span>{' '}<span class="dim">{d.statement[1]}</span>
+    </p>
 
     <div class="cols">
-      <p class="id">
-        <span class="name">{SITE.name}</span>
-        <span>{d.role}</span>
-        <span>{d.location}</span>
-      </p>
-      <nav aria-label={d.footer.sections}>
-        <ul>
+      <div class="col">
+        <p class="label">{SITE.name}</p>
+        <p class="id">
+          <span>{d.role}</span>
+          <span class="muted">{d.location}</span>
+        </p>
+      </div>
+      <nav class="col" aria-label={d.footer.sections}>
+        <p class="label" aria-hidden="true">{d.footer.sections}</p>
+        <ul class="list two">
           {FOOTER_NAV.map((key) => <li><a href={href(lang, key)}>{d.nav[key]}</a></li>)}
         </ul>
       </nav>
-      <ul aria-label={d.footer.elsewhere}>
-        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-        <li><ExtLink href={SITE.github} lang={lang}>GitHub</ExtLink></li>
-        <li><ExtLink href={SITE.linkedin} lang={lang}>LinkedIn</ExtLink></li>
-      </ul>
+      <div class="col">
+        <p class="label" aria-hidden="true">{d.footer.elsewhere}</p>
+        <ul class="list" aria-label={d.footer.elsewhere}>
+          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li><ExtLink href={SITE.github} lang={lang}>GitHub</ExtLink></li>
+          <li><ExtLink href={SITE.linkedin} lang={lang}>LinkedIn</ExtLink></li>
+        </ul>
+      </div>
     </div>
 
-    <div class="base">
+    <div class="base label">
       <p>© {new Date().getFullYear()} {SITE.name}</p>
       <p>{d.footer.note}</p>
       <LangSwitch lang={lang} page={page} sub={sub} />
     </div>
   </div>
+
+  <p class="wordmark" aria-hidden="true">{SITE.name}</p>
 </footer>
 
 <style>
   .site-footer {
-    border-top: var(--rule-heavy) solid var(--color-rule);
-    padding-block: var(--space-3xl) var(--space-xl);
+    overflow: hidden;
+    padding-top: var(--section-gap);
+    border-top: var(--rule-hair) solid var(--color-rule);
     font-size: var(--text-sm);
   }
 
-  /* The closing statement, set at the section size. */
+  /* The brand statement, closing every page. */
   .statement {
+    display: grid;
     max-width: none;
     font-family: var(--font-display);
-    font-weight: var(--display-weight);
-    font-size: var(--text-head);
-    letter-spacing: var(--tracking-display);
-    line-height: 1.05;
-    text-transform: var(--head-case, none);
+    font-weight: var(--weight-display);
+    font-size: var(--text-section);
+    letter-spacing: var(--tracking-section);
+    line-height: 0.95;
+    text-transform: uppercase;
     overflow-wrap: break-word;
+  }
+
+  .dim {
+    color: var(--color-muted);
   }
 
   .cols {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xl) var(--gap-columns);
-    margin-top: var(--space-2xl);
+    margin-top: var(--space-3xl);
     padding-top: var(--space-lg);
     border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .col {
+    display: grid;
+    gap: var(--space-md);
+    align-content: start;
   }
 
   .id {
     display: grid;
     gap: var(--space-2xs);
-    align-content: start;
-    max-width: none;
-    color: var(--color-ink-2);
+    max-width: 32ch;
   }
 
-  .name {
-    font-weight: 500;
-    color: var(--color-ink);
-  }
-
-  ul {
+  .list {
     display: grid;
-    gap: var(--space-2xs);
-    align-content: start;
+    gap: var(--space-3xs);
   }
 
-  nav ul {
+  .list.two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--gap-columns);
   }
 
-  li :global(a) {
+  .list :global(a) {
     display: inline-flex;
     align-items: center;
     min-height: 32px;
+    color: var(--color-ink-2);
     text-decoration: none;
     white-space: nowrap;
   }
 
-  li :global(a:hover) {
+  .list :global(a:hover) {
+    color: var(--color-ink);
     text-decoration: underline;
   }
 
@@ -116,11 +132,25 @@ const d = t(lang);
     margin-top: var(--space-2xl);
     padding-top: var(--space-lg);
     border-top: var(--rule-hair) solid var(--color-rule-2);
-    color: var(--color-muted);
   }
 
   .base p:nth-child(2) {
     margin-right: auto;
+  }
+
+  /* The name, set across the full width and cut by the page's edge: decorative, so it is hidden from assistive tech. */
+  .wordmark {
+    margin: var(--space-xl) 0 -0.2em;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 13.2vw;
+    letter-spacing: -0.05em;
+    line-height: 0.8;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--color-ghost);
+    user-select: none;
   }
 
   @media (min-width: 48rem) {

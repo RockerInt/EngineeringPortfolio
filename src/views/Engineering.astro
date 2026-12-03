@@ -5,8 +5,9 @@ import Section from '@/components/Section.astro';
 import WorkRow from '@/components/WorkRow.astro';
 import ContactCta from '@/components/ContactCta.astro';
 import ArchDiagram from '@/components/ArchDiagram.astro';
+import SystemMap from '@/components/SystemMap.astro';
 import { t, type Lang } from '@/i18n';
-import { getProjects } from '@/lib/content';
+import { getProjects, slugOf } from '@/lib/content';
 
 interface Props {
   lang: Lang;
@@ -18,35 +19,38 @@ const e = d.engineering;
 const cases = await getProjects(lang, 'engineering');
 // Applications built on the framework keep their canonical page under Open Source.
 const related = (await getProjects(lang, 'openSource')).filter((p) => p.data.repo);
+const framework = cases.find((p) => slugOf(p.id) === 'dsr-architecture');
 ---
 
 <Base lang={lang} page="engineering" title={e.title} description={e.description}>
   <PageHero lang={lang} label={e.label} heading={e.heading} lead={e.lead} />
 
-  <Section label={e.casesLabel}>
+  <Section index={1} label={e.casesLabel}>
     <ul class="register">
       {cases.map((project, i) => <WorkRow project={project} lang={lang} index={i + 1} />)}
     </ul>
     <div class="drawing"><ArchDiagram lang={lang} /></div>
   </Section>
 
-  <Section label={e.focusLabel} band>
+  {
+    framework && (
+      <Section index={2} label={e.relatedLabel} title={e.relatedText} band>
+        <SystemMap lang={lang} framework={framework} apps={related} />
+      </Section>
+    )
+  }
+
+  <Section index={3} label={e.focusLabel}>
     <dl class="focus">
       {
-        e.focus.map((item) => (
+        e.focus.map((item, i) => (
           <div>
-            <dt>{item.title}</dt>
+            <dt><span class="label num" aria-hidden="true">F.{String(i + 1).padStart(2, '0')}</span>{item.title}</dt>
             <dd>{item.text}</dd>
           </div>
         ))
       }
     </dl>
-  </Section>
-
-  <Section label={e.relatedLabel} title={e.relatedText}>
-    <ul class="related register">
-      {related.map((project, i) => <WorkRow project={project} lang={lang} index={i + 1} />)}
-    </ul>
   </Section>
 
   <ContactCta lang={lang} />
@@ -60,22 +64,26 @@ const related = (await getProjects(lang, 'openSource')).filter((p) => p.data.rep
   .focus {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    border-top: var(--rule-heavy) solid var(--color-rule);
+    border-top: var(--rule-hair) solid var(--color-ink);
   }
 
   .focus > div {
     display: grid;
     gap: var(--space-sm);
     align-content: start;
-    padding-block: var(--space-lg);
+    padding-block: var(--space-xl);
     border-bottom: var(--rule-hair) solid var(--color-rule-2);
   }
 
   dt {
+    display: grid;
+    gap: var(--space-md);
     font-family: var(--font-display);
-    font-weight: var(--display-weight);
+    font-weight: var(--weight-display);
     font-size: var(--text-title);
-    letter-spacing: var(--tracking-display);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-transform: uppercase;
   }
 
   dd {

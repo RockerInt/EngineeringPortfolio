@@ -5,7 +5,7 @@
  */
 export const en = {
   role: 'Software Engineer & Digital Solutions Architect',
-  statement: ['Engineering systems.', 'Building digital experiences.'],
+  statement: ['Engineering systems', 'Building digital experiences'],
   valueProp:
     'I architect, engineer and build digital products, from scalable software platforms and distributed systems to high-quality web experiences.',
   location: 'Bogotá, Colombia',
@@ -58,13 +58,13 @@ export const en = {
   },
 
   skills: [
-    { label: 'Backend', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'Node.js'] },
-    { label: 'Architecture', items: ['Domain-Driven Design', 'Clean Architecture', 'CQRS', 'Specification', 'Unit of Work', 'Modular architecture'] },
-    { label: 'Distributed systems', items: ['Kafka', 'Event-Driven Architecture', 'Microservices'] },
-    { label: 'Data', items: ['SQL Server', 'Oracle', 'MySQL', 'PostgreSQL', 'MongoDB', 'DynamoDB', 'EF Core', 'Dapper'] },
-    { label: 'Frontend', items: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Angular'] },
-    { label: 'Infrastructure', items: ['Docker', 'Kubernetes', 'CI/CD', 'Azure DevOps', 'AWS', 'Terraform'] },
-    { label: 'Practices', items: ['Git', 'Scrum', 'Testing', 'Observability'] },
+    { label: 'Software Architecture', items: ['Domain-Driven Design', 'Clean Architecture', 'CQRS', 'Specification', 'Unit of Work', 'Modular architecture'] },
+    { label: 'Backend Engineering', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'Node.js'] },
+    { label: 'Distributed Systems', items: ['Kafka', 'Event-Driven Architecture', 'Microservices'] },
+    { label: 'Data & Persistence', items: ['SQL Server', 'Oracle', 'MySQL', 'PostgreSQL', 'MongoDB', 'DynamoDB', 'EF Core', 'Dapper'] },
+    { label: 'Cloud & DevOps', items: ['Docker', 'Kubernetes', 'CI/CD', 'Azure DevOps', 'AWS', 'Terraform'] },
+    { label: 'Frontend Engineering', items: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Angular'] },
+    { label: 'Engineering Practices', items: ['Git', 'Scrum', 'Testing', 'Observability'] },
   ],
 
   education: {
@@ -115,6 +115,7 @@ export const en = {
     description:
       'Portfolio of Jonathan Jiménez, software engineer based in Bogotá: backend engineering, .NET, software architecture, distributed systems and digital experiences.',
     cta: { work: 'Explore my work', resume: 'View résumé', contact: 'Get in touch' },
+    hero: { now: 'Currently', at: 'at', scroll: 'Scroll' },
     spec: {
       label: 'Profile sheet',
       rows: [
@@ -156,7 +157,7 @@ export const en = {
     description:
       'Professional profile of Jonathan Jiménez: from full-stack development to backend engineering, software architecture and distributed systems, plus digital experiences.',
     label: 'About',
-    heading: 'I build software systems, and the digital experiences people meet them through.',
+    heading: 'I build software systems, and the digital experiences people meet them through',
     intro: [
       'I am a software engineer based in Bogotá, Colombia, with more than a decade of experience building software for private companies and public entities.',
       'My background is full-stack, but my focus today is backend engineering, software architecture and distributed systems, mostly in the .NET ecosystem. I also design and build websites and digital experiences, which keeps me close to the part of a product people actually see.',
@@ -214,7 +215,7 @@ export const en = {
     description:
       'Professional timeline of Jonathan Jiménez: Alwon, Weelo / Million and Up / Hola Car Rentals, Aportes en Línea and Evolution Technologies Group.',
     label: 'Experience',
-    heading: 'Professional timeline.',
+    heading: 'Professional timeline',
     lead: 'Organizations, roles and the projects I worked on within each of them.',
     projects: 'Projects',
     relatedCase: 'Related case study',
@@ -226,11 +227,20 @@ export const en = {
     description:
       'Engineering case studies: professional platform work at Alwon and DSR.Architecture, a personal .NET architecture framework in development.',
     label: 'Engineering',
-    heading: 'Software engineering and architecture.',
+    heading: 'Software engineering and architecture',
     lead: 'Backend, architecture and distributed systems, shown through professional work I can disclose and a personal framework where the design decisions are public.',
     casesLabel: 'Case studies',
     relatedLabel: 'Built on DSR.Architecture',
     relatedText: 'Two public repositories apply the framework to concrete applications. They live under Open Source.',
+    system: {
+      framework: 'Framework',
+      application: 'Application',
+      uses: 'Uses',
+      packages: {
+        dsrwebapp: ['Domain', 'Application', 'Persistence', 'TryCatch'],
+        userpermissionapi: ['Base types', 'Repositories', 'Unit of work'],
+      } as Record<string, string[]>,
+    },
     focusLabel: 'Areas of focus',
     focus: [
       { title: 'Backend engineering', text: 'APIs and services in C# and .NET, with attention to the application pipeline: validation, transactions, logging and error handling.' },
@@ -245,7 +255,7 @@ export const en = {
     description:
       'Websites and digital experiences by Jonathan Jiménez: Legado\'s, Auténtico Café and an audiovisual production portfolio.',
     label: 'Digital Experiences',
-    heading: 'Websites built around a story.',
+    heading: 'Websites built around a story',
     lead: 'Brand, content and product, carried through to front-end implementation. Each project below is live and linked.',
     capabilitiesLabel: 'What I build',
     cta: 'Have a website or product in mind?',
@@ -256,7 +266,7 @@ export const en = {
     description:
       'Selected public repositories by Jonathan Jiménez: DSR.Architecture, DsrWebApp and UserPermissionApi.',
     label: 'Open Source',
-    heading: 'Selected repositories.',
+    heading: 'Selected repositories',
     lead: 'A curated set, not a mirror of my GitHub profile. Each one is here because it shows a specific piece of how I design backend software.',
     demonstrates: 'What it demonstrates',
     allRepos: 'Everything else is on GitHub',
@@ -286,7 +296,7 @@ export const en = {
     title: 'Contact — Jonathan Jiménez',
     description: 'Get in touch with Jonathan Jiménez by email, LinkedIn or GitHub.',
     label: 'Contact',
-    heading: 'Let\'s talk.',
+    heading: 'Let\'s talk',
     lead: 'For engineering roles, architecture conversations or a website you want built, email is the best way to reach me.',
     channels: [
       { name: 'Email', text: 'The most direct way to reach me.', handle: 'contact@jjimenez.net' },
@@ -326,6 +336,7 @@ export const en = {
       items: ['Aggregates', 'Entities', 'Value objects', 'Domain events', 'Result', 'Specifications'],
     },
     planned: { name: 'Planned', text: 'Not in the repository yet.', items: ['Outbox', 'Event Sourcing'] },
+    legend: { title: 'Legend', built: 'In the repository', planned: 'Planned, not built', direction: 'Dependencies point inward' },
   },
   cta: {
     label: 'Contact',
@@ -343,7 +354,7 @@ export const en = {
   notFound: {
     title: 'Page not found — Jonathan Jiménez',
     code: '404',
-    heading: 'This page does not exist.',
+    heading: 'This page does not exist',
     text: 'The address may be wrong, or the page may have moved.',
     home: 'Back to home',
   },

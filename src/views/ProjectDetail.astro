@@ -41,7 +41,7 @@ const host = data.url ? new URL(data.url).host : undefined;
     data.cover && (
       <div class="container opener">
         <figure>
-          <div class="fig ticks cover">
+          <div class="fig ticks cover unveil">
             <Picture
               src={data.cover}
               alt={data.coverAlt ?? ''}
@@ -53,7 +53,7 @@ const host = data.url ? new URL(data.url).host : undefined;
               fetchpriority="high"
             />
           </div>
-          {host && <figcaption class="num">{host}</figcaption>}
+          {host && <figcaption class="label"><span class="num">↳</span> {host}</figcaption>}
         </figure>
       </div>
     )
@@ -134,7 +134,7 @@ const host = data.url ? new URL(data.url).host : undefined;
     next && next.id !== project.id && (
       <nav class="next" aria-label={c.next}>
         <a class="container" href={projectHref(lang, next)}>
-          <span class="label">{c.next}</span>
+          <span class="label">{c.next} →</span>
           <span class="title">{next.data.title}</span>
           <span class="kind">{next.data.category}</span>
         </a>
@@ -162,10 +162,6 @@ const host = data.url ? new URL(data.url).host : undefined;
     }
   }
 
-  .opener figcaption {
-    margin-top: var(--space-sm);
-    color: var(--color-muted);
-  }
 
   .layout {
     display: grid;
@@ -195,33 +191,32 @@ const host = data.url ? new URL(data.url).host : undefined;
   }
 
   .next {
-    border-block: var(--rule-heavy) solid var(--color-rule);
+    border-block: var(--rule-hair) solid var(--color-rule);
   }
 
   .next a {
     display: grid;
     gap: var(--space-2xs);
-    padding-block: var(--space-xl);
+    padding-block: var(--space-3xl);
     text-decoration: none;
-    transition: background-color var(--dur-short) var(--ease-out);
-  }
-
-  .next a:hover {
-    background: var(--color-paper-3);
-  }
-
-  .next a:active {
-    background: var(--color-paper-2);
   }
 
   .next .title {
     font-family: var(--font-display);
-    font-weight: var(--display-weight);
-    font-size: var(--text-section);
-    letter-spacing: var(--tracking-display);
-    line-height: 1.05;
-    text-transform: var(--head-case, none);
+    font-weight: var(--weight-display);
+    font-size: var(--text-display);
+    letter-spacing: var(--tracking-section);
+    line-height: 0.9;
+    text-transform: uppercase;
     overflow-wrap: break-word;
+    transition:
+      transform var(--dur-long) var(--ease-out),
+      color var(--dur-short) var(--ease-out);
+  }
+
+  .next a:hover .title {
+    transform: translateX(var(--space-lg));
+    color: var(--color-ink-2);
   }
 
   .next .kind {

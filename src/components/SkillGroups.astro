@@ -8,11 +8,14 @@ interface Props {
 const { skills } = t(Astro.props.lang);
 ---
 
-<dl class="groups register">
+<dl class="groups">
   {
-    skills.map((group) => (
+    skills.map((group, i) => (
       <div>
-        <dt>{group.label}</dt>
+        <dt>
+          <span class="label num idx" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(group.items.length).padStart(2, '0')}</span>
+          {group.label}
+        </dt>
         <dd>
           <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
         </dd>
@@ -22,19 +25,66 @@ const { skills } = t(Astro.props.lang);
 </dl>
 
 <style>
-  .groups > div {
+  /* A ruled grid: cells share their hairlines, like a specification table. */
+  .groups {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-xs) var(--gap-columns);
-    padding-block: var(--space-md);
-    align-items: baseline;
+    border-top: var(--rule-hair) solid var(--color-rule);
+    border-left: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .groups > div {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border-right: var(--rule-hair) solid var(--color-rule);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+
+  .groups > div:hover {
+    background: var(--color-paper-2);
+  }
+
+  /* Explicit 1 / 2 / 4 columns: with an odd count the last domain spans two cells, so the grid closes. */
+  @media (min-width: 40rem) {
+    .groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .groups > div {
+      min-height: 15rem;
+    }
+
+    .groups > div:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .groups {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   dt {
+    display: grid;
+    gap: var(--space-md);
     font-family: var(--font-display);
-    font-weight: var(--display-weight);
+    font-weight: var(--weight-display);
     font-size: var(--text-title);
-    letter-spacing: var(--tracking-display);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  .idx {
+    letter-spacing: var(--tracking-mono);
+  }
+
+  dd {
+    align-self: end;
   }
 
   ul {
@@ -42,17 +92,12 @@ const { skills } = t(Astro.props.lang);
     flex-wrap: wrap;
     gap: var(--space-2xs) var(--space-xs);
     font-size: var(--text-lg);
+    line-height: 1.4;
     color: var(--color-ink-2);
   }
 
   li:not(:last-child)::after {
-    content: ',';
-  }
-
-  @media (min-width: 48rem) {
-    .groups > div {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      padding-block: var(--space-lg);
-    }
+    content: ' /';
+    color: var(--color-muted);
   }
 </style>

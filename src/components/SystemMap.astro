@@ -1,0 +1,182 @@
+---
+import { t, type Lang } from '@/i18n';
+import { projectHref, slugOf, type Project } from '@/lib/content';
+
+interface Props {
+  lang: Lang;
+  framework: Project;
+  /** Applications built on the framework. */
+  apps: Project[];
+}
+
+// A relationship drawing: the framework on the left, each application it supports on the right,
+// joined by a line that names the packages the application uses (taken from each repository's README).
+const { lang, framework, apps } = Astro.props;
+const s = t(lang).engineering.system;
+---
+
+<div class="map">
+  <a class="node core" href={projectHref(lang, framework)}>
+    <span class="label">{s.framework}</span>
+    <span class="title">{framework.data.title}</span>
+    <span class="tags">{framework.data.stack.slice(0, 4).map((x) => <span class="tag">{x}</span>)}</span>
+  </a>
+
+  <ul class="apps">
+    {
+      apps.map((app) => (
+        <li>
+          <p class="wire">
+            <span class="label">{s.uses}</span>
+            <span class="pkgs">{(s.packages[slugOf(app.id)] ?? []).join(' · ')}</span>
+          </p>
+          <a class="node" href={projectHref(lang, app)}>
+            <span class="label">{s.application} / {app.data.category}</span>
+            <span class="title">{app.data.title}</span>
+            <span class="tags">{app.data.stack.slice(0, 4).map((x) => <span class="tag">{x}</span>)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .node {
+    position: relative;
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+    padding: var(--space-lg);
+    border: var(--rule-hair) solid var(--color-rule);
+    background: var(--color-paper);
+    text-decoration: none;
+    transition: border-color var(--dur-short) var(--ease-out);
+  }
+
+  .node:hover {
+    border-color: var(--color-ink);
+  }
+
+  .core {
+    align-self: center;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 80px rgb(255 255 255 / 0.05);
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: clamp(1.375rem, 1.4vw + 0.75rem, 2.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .apps {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .wire {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-left: var(--space-lg);
+    border-left: var(--rule-hair) solid var(--color-muted);
+  }
+
+  .pkgs {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-ink-2);
+  }
+
+  /* Wide screens: framework left, a spine, one wire per application running right.
+     Each row is two equal halves; the wire's underline sits on the boundary, so it meets the row's middle.
+     Each row also draws its own piece of the spine, from its middle to its neighbour's. */
+  @media (min-width: 60rem) {
+    .map {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 0;
+      --spine: var(--space-xl);
+      --reach: var(--space-3xl);
+    }
+
+    .apps {
+      position: relative;
+      gap: 0;
+      padding-left: var(--reach);
+    }
+
+    /* The stub from the framework to the spine. */
+    .apps::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: var(--spine);
+      height: 1px;
+      background: var(--color-muted);
+    }
+
+    .apps li {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: 1fr 1fr;
+      padding-block: var(--space-md);
+    }
+
+    .apps li::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--spine) - var(--reach));
+      width: 1px;
+      background: var(--color-muted);
+    }
+
+    .apps li:first-child::before {
+      top: 50%;
+    }
+
+    .apps li:last-child::before {
+      bottom: 50%;
+    }
+
+    .wire {
+      position: relative;
+      grid-row: 1;
+      align-self: end;
+      margin-left: calc(var(--spine) - var(--reach));
+      padding: 0 var(--space-lg) var(--space-sm) calc(var(--reach) - var(--spine) + var(--space-sm));
+      border-left: 0;
+      border-bottom: var(--rule-hair) solid var(--color-muted);
+    }
+
+    /* The terminal where the wire meets the application. */
+    .wire::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      bottom: -4px;
+      width: 7px;
+      height: 7px;
+      background: var(--color-ink);
+    }
+
+    .apps .node {
+      grid-row: 1 / -1;
+      grid-column: 2;
+      align-self: center;
+    }
+  }
+</style>
