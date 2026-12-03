@@ -5,7 +5,7 @@
  * Progressive enhancement only: the host element already shows a static CSS rendition of the same
  * scene. This script fades the canvas in over it when, and only when, everything below holds:
  * a wide-enough viewport, no Save-Data, a WebGL context, and a shader that compiles.
- * It renders at a reduced resolution, pauses off-screen and in hidden tabs, and with reduced
+ * It renders at native resolution within a pixel budget that halves on slow GPUs, pauses off-screen and in hidden tabs, and with reduced
  * motion draws a single still frame and listens to nothing.
  */
 
@@ -46,7 +46,7 @@ float map(vec3 p) {
   p.xz = rot(uTime * 0.14 + uMouse.x * 0.6) * p.xz;
   p.yz = rot(uMouse.y * 0.12) * p.yz;
   vec3 q = abs(p) - vec3(0.3, 0.85, 0.07);
-  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - 0.012;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - 0.02;
 }
 
 vec3 normalAt(vec3 p) {
@@ -67,27 +67,34 @@ void main() {
   // The monolith.
   vec3 ro = vec3(0.0, 0.0, 5.0);
   vec3 rd = normalize(vec3(uv - uCenter, -2.2));
-  float d = 0.0, near = 1e3;
+  float d = 0.0, near = 1e3, dNear = 0.0;
   bool hit = false;
-  for (int i = 0; i < 64; i++) {
+  for (int i = 0; i < 80; i++) {
     float s = map(ro + rd * d);
-    near = min(near, s);
-    if (s < 0.001) { hit = true; break; }
+    if (s < near) { near = s; dNear = d; }
+    if (s < 0.0005) { hit = true; break; }
     d += s;
     if (d > 9.0) break;
   }
 
-  if (hit) {
-    vec3 p = ro + rd * d;
+  // Analytic edge antialiasing: a ray that just misses still covers part of the pixel.
+  // Coverage falls from 1 to 0 across one pixel's footprint at the closest approach.
+  float footprint = 1.5 * dNear / (2.2 * uRes.y);
+  float cover = hit ? 1.0 : 1.0 - smoothstep(0.0, footprint, near);
+  col += vec3(exp(-near * 7.0)) * 0.05;
+
+  if (cover > 0.0) {
+    vec3 p = ro + rd * (hit ? d : dNear);
     vec3 n = normalAt(p);
     vec3 r = reflect(rd, n);
     vec3 L = normalize(vec3(-0.5, 0.8, 0.6));
-    float env = liquid(r.xy * 1.3 + r.z, t);
+    // Low frequency on purpose: across a rounded edge the reflection direction sweeps fast,
+    // and a detailed reflection would break into bands there.
+    float env = liquid(r.xy * 0.5 + r.z * 0.35, t);
     float fres = pow(1.0 - max(dot(n, -rd), 0.0), 4.0);
     float spec = pow(max(dot(reflect(-L, n), -rd), 0.0), 60.0);
-    col = vec3(0.016) + vec3(pow(env, 2.2)) * 0.55 + fres * 0.45 + spec * 0.7 + max(dot(n, L), 0.0) * 0.05;
-  } else {
-    col += vec3(exp(-near * 7.0)) * 0.05;
+    vec3 slab = vec3(0.016) + vec3(pow(env, 2.2)) * 0.55 + fres * 0.45 + spec * 0.7 + max(dot(n, L), 0.0) * 0.05;
+    col = mix(col, slab, cover);
   }
 
   col += (hash(gl_FragCoord.xy + fract(t)) - 0.5) * (2.0 / 255.0);
@@ -96,8 +103,16 @@ void main() {
 
 const VERT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
 
-/** Canvas pixels per CSS pixel. The liquid is soft by nature; 0.75 keeps the monolith edge clean and a laptop GPU cool. */
-const RENDER_SCALE = 0.75;
+/** Native resolution up to this device pixel ratio: beyond 2x the extra pixels are not visible on this scene. */
+const MAX_DPR = 2;
+/** Most canvas pixels drawn per frame. A 1440x900 retina hero lands near 1.3x CSS resolution. */
+const MAX_PIXELS = 2_200_000;
+/** Never drop below this, however slow the GPU: under it the monolith edge visibly softens. */
+const MIN_PIXELS = 500_000;
+/** Frames timed after each (re)size to decide whether this GPU keeps up. */
+const PROBE_FRAMES = 40;
+/** Average frame time above which the pixel budget is halved (well under 40fps). */
+const SLOW_FRAME_MS = 26;
 /** Pointer smoothing per frame: lower is lazier. */
 const MOUSE_EASE = 0.05;
 /** Frozen time for the reduced-motion still: a composed moment, monolith turned toward the light. */
@@ -162,12 +177,15 @@ function start(host: HTMLElement, canvas: HTMLCanvasElement): void {
   let frame = 0;
   let visible = true;
   let lost = false;
+  let budget = MAX_PIXELS;
+  let probe = { frames: 0, since: 0 };
   const t0 = performance.now();
 
   const resize = () => {
     const { width, height } = host.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.round(width * RENDER_SCALE));
-    canvas.height = Math.max(1, Math.round(height * RENDER_SCALE));
+    const scale = Math.min(devicePixelRatio || 1, MAX_DPR, Math.sqrt(budget / Math.max(1, width * height)));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u.uRes, canvas.width, canvas.height);
     gl.uniform2f(u.uCenter, ...monolithCenter(width, height));
@@ -182,13 +200,31 @@ function start(host: HTMLElement, canvas: HTMLCanvasElement): void {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
+  /** Times the first frames at the current size; a GPU that cannot keep up gets half the pixels, and is timed again. */
+  const measure = (now: number) => {
+    if (probe.frames > PROBE_FRAMES) return;
+    if (probe.frames === 0) probe = { frames: 1, since: now };
+    else probe = { ...probe, frames: probe.frames + 1 };
+    if (probe.frames <= PROBE_FRAMES) return;
+    const average = (now - probe.since) / (PROBE_FRAMES - 1);
+    if (average > SLOW_FRAME_MS && budget > MIN_PIXELS) {
+      budget = Math.max(MIN_PIXELS, budget / 2);
+      probe = { frames: 0, since: 0 };
+      resize();
+    }
+  };
+
   const loop = () => {
-    draw((performance.now() - t0) / 1000);
+    const now = performance.now();
+    draw((now - t0) / 1000);
+    measure(now);
     frame = requestAnimationFrame(loop);
   };
 
   const run = () => {
     cancelAnimationFrame(frame);
+    // A pause (tab hidden, hero off-screen) would read as one very slow frame: restart any unfinished timing.
+    if (probe.frames <= PROBE_FRAMES) probe = { frames: 0, since: 0 };
     if (!still && !lost && visible && !document.hidden) frame = requestAnimationFrame(loop);
   };
 

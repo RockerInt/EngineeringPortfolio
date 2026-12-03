@@ -153,20 +153,20 @@ The brief's example names map to existing components rather than new wrappers: G
 
 ## 6. Why no React, three.js or GSAP
 
-React was not installed, and the brief says not to install it automatically. The only part of the reference that needs runtime code is the WebGL scene. One fragment shader plus about 120 lines of TypeScript draw it.
+React was not installed, and the brief says not to install it automatically. The only part of the reference that needs runtime code is the WebGL scene. One fragment shader plus about 150 lines of TypeScript draw it.
 
 | Option | Approx. JS cost (gzipped) |
 |---|---|
 | React + react-dom + three + @react-three/fiber + drei + GSAP | ~250 KB+ |
-| This implementation (`hero-field.ts`) | **2.5 KB**, home page only |
+| This implementation (`hero-field.ts`) | **3.0 KB**, home page only |
 
 Blur-to-focus and staggered reveals are CSS keyframes. Scroll reveals use native scroll timelines. Neither needs GSAP. Tailwind and shadcn were not introduced: the project's scoped-CSS + tokens strategy was kept. `public/_headers` (`script-src 'self'`) needs no change, because every script is a bundled file.
 
 ## 7. Performance considerations
 
 - Static output, unchanged routing and content collections.
-- JS per page (gzipped): inner pages ≈ 0.4 KB (menu toggle + magnetic). Home ≈ 3.3 KB (adds the field).
-- The field starts after `load` and an idle callback, so it never competes with LCP. It renders at 0.75 of CSS pixels and ignores DPR, uses `powerPreference: 'low-power'`, pauses off-screen (IntersectionObserver) and in hidden tabs, and does not start below 48rem or with Save-Data.
+- JS per page (gzipped): inner pages ≈ 0.4 KB (menu toggle + magnetic). Home ≈ 3.8 KB (adds the field).
+- The field starts after `load` and an idle callback, so it never competes with LCP. It renders at native resolution up to 2× DPR within a 2.2-megapixel budget (about 1.3× CSS resolution on a 1440×900 retina hero). It times its first 40 frames and halves the budget if the GPU averages over 26 ms a frame. The monolith's silhouette is antialiased analytically in the shader, and its reflection is kept low-frequency so rounded edges do not band. It uses `powerPreference: 'low-power'`, pauses off-screen (IntersectionObserver) and in hidden tabs, and does not start below 48rem or with Save-Data.
 - Images: Astro `<Picture>` with AVIF/WebP, explicit dimensions, lazy below the fold, `fetchpriority="high"` only on the first Digital capture, detail-page covers and the About portrait.
 - Fonts: three self-hosted families, subset by unicode-range. The Latin files are about 35 KB (Archivo), 48 KB (Inter) and the mono 400 face.
 

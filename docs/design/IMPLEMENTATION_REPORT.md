@@ -50,7 +50,7 @@ No metric, achievement, client, availability claim or project status was added. 
 | Removed | `@fontsource/figtree`, `@fontsource/instrument-sans` | Replaced by the above. |
 | Kept | `@fontsource/jetbrains-mono` | Metadata face. |
 
-**Not added:** React, three.js, @react-three/fiber, drei, GSAP, Tailwind, shadcn, Lenis. The 3D scene is about 120 lines of WebGL 1 in `src/scripts/hero-field.ts` (2.5 KB gzipped). The reveals are CSS. See GLOBAL_REDESIGN §6 for the bundle comparison.
+**Not added:** React, three.js, @react-three/fiber, drei, GSAP, Tailwind, shadcn, Lenis. The 3D scene is about 150 lines of WebGL 1 in `src/scripts/hero-field.ts` (3.0 KB gzipped). The reveals are CSS. See GLOBAL_REDESIGN §6 for the bundle comparison.
 
 ## 4. Interactions implemented
 
@@ -59,7 +59,7 @@ No metric, achievement, client, availability claim or project status was added. 
 | Blur-to-focus staggered entrance | Home hero, every page head | CSS, `--i` stagger |
 | Scroll reveal | Section heads, rows, cells, diagram frames | CSS scroll timeline, fixed 240px range |
 | Image unveil | Showcases, portrait, detail covers | CSS scroll timeline, clip-path |
-| Liquid shader + monolith, pointer-reactive | Home hero | WebGL. Idle start, 0.75 render scale, pauses off-screen and in hidden tabs, still frame with reduced motion, off below 48rem and with Save-Data, CSS fallback scene |
+| Liquid shader + monolith, pointer-reactive | Home hero | WebGL. Idle start, native resolution up to 2× DPR within a pixel budget that halves on slow GPUs, antialiased silhouette, pauses off-screen and in hidden tabs, still frame with reduced motion, off below 48rem and with Save-Data, CSS fallback scene |
 | Magnetic CTAs | Hero primary button, closing email | Fine pointers only, never with reduced motion |
 | Hover states | Rows (title shift, arrow), captures (colour + push-in), nav (drawn underline), nodes, cells, buttons (invert) | transform/opacity/colour only |
 | Live square | Current role, in-development project | The only looping animation besides the scroll cue |
@@ -77,7 +77,7 @@ No metric, achievement, client, availability claim or project status was added. 
 | End-of-page reveals | Scrolled to the bottom of 8 pages: every block in view at full opacity |
 | Print | `/resume/` printed to A4: white paper, sentence-case heads, no grain/atmosphere/chrome, layout intact |
 | CSP | No change needed. All scripts are bundled files, the grain is a `data:` image, inline `--i` styles are covered by `'unsafe-inline'` styles |
-| JS shipped (gzipped) | Inner pages ≈ 0.4 KB. Home ≈ 3.3 KB |
+| JS shipped (gzipped) | Inner pages ≈ 0.4 KB. Home ≈ 3.8 KB |
 | Independent code review | No blocking defects. Applied: context-loss handling (no dead render loop), mediump fallback when highp is unavailable, magnetic rule no longer drops button transitions, status line derived from content instead of hardcoded |
 
 ## 6. Remaining limitations
