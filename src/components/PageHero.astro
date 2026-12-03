@@ -19,10 +19,10 @@ const long = heading.length > 50;
 const tight = heading.split(/\s+/).some((word) => word.length > 12);
 ---
 
-<header class="page-hero">
+<header class="page-hero atmos">
   <div class:list={['container', { split: hasAside }]}>
     <div class="text">
-      <nav aria-label={d.nav.breadcrumb} class="crumbs">
+      <nav aria-label={d.nav.breadcrumb} class="crumbs label">
         <ol>
           <li><a href={href(lang, 'home')}>{d.nav.home}</a></li>
           {parent && <li><a href={href(lang, parent)}>{d.nav[parent]}</a></li>}
@@ -38,17 +38,28 @@ const tight = heading.split(/\s+/).some((word) => word.length > 12);
 </header>
 
 <style>
-  /* Banner: the first section shows above the fold. */
   .page-hero {
-    padding-block: var(--space-2xl) var(--space-lg);
+    padding-block: clamp(var(--space-2xl), 10vw, var(--space-4xl)) var(--space-2xl);
     border-bottom: var(--rule-hair) solid var(--color-rule-2);
+  }
+
+  /* Column guides: the 12-column grid drawn faintly behind the head, fading downward. */
+  .page-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(90deg, var(--color-rule-2) 0 1px, transparent 1px calc(100% / 12));
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+    opacity: 0.6;
+    pointer-events: none;
   }
 
   .split {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xl) var(--space-3xl);
-    align-items: center;
+    align-items: end;
   }
 
   .aside {
@@ -57,7 +68,7 @@ const tight = heading.split(/\s+/).some((word) => word.length > 12);
 
   @media (min-width: 60rem) {
     .split {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
     }
 
     .aside {
@@ -66,23 +77,22 @@ const tight = heading.split(/\s+/).some((word) => word.length > 12);
   }
 
   h1 {
-    margin-top: var(--space-lg);
-    max-width: 22ch;
-    text-wrap: balance;
+    margin-top: var(--space-xl);
+    max-width: 16ch;
   }
 
   h1.long {
-    max-width: 26ch;
+    max-width: 22ch;
     font-size: var(--text-display-s);
   }
 
   h1.tight {
     max-width: none;
-    font-size: min(8vw, var(--text-display));
+    font-size: min(9vw, var(--text-display));
   }
 
   .lead {
-    margin-top: var(--space-lg);
+    margin-top: var(--space-xl);
     color: var(--color-ink-2);
   }
 
@@ -90,9 +100,6 @@ const tight = heading.split(/\s+/).some((word) => word.length > 12);
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--color-muted);
   }
 
   .crumbs li + li::before {
@@ -100,11 +107,21 @@ const tight = heading.split(/\s+/).some((word) => word.length > 12);
     margin-right: var(--space-xs);
   }
 
+  .crumbs a {
+    text-decoration: none;
+  }
+
   .crumbs a:hover {
-    text-decoration-color: transparent;
+    color: var(--color-ink);
   }
 
   .crumbs [aria-current] {
     color: var(--color-ink);
+  }
+
+  @media print {
+    .page-hero::after {
+      display: none;
+    }
   }
 </style>

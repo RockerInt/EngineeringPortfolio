@@ -1,5 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
 import ExtLink from './ExtLink.astro';
 import { t, type Lang } from '@/i18n';
 import { projectHref, type Project } from '@/lib/content';
@@ -11,10 +12,12 @@ interface Props {
   wide?: boolean;
   eager?: boolean;
   level?: 2 | 3 | 4;
+  /** Position in its set, shown as mono metadata. */
+  index?: number;
 }
 
-const { project, lang, wide = false, eager = false, level } = Astro.props;
-const { title, summary, category, url, cover, coverAlt, role } = project.data;
+const { project, lang, wide = false, eager = false, level, index } = Astro.props;
+const { title, summary, category, url, cover, coverAlt, role, stack } = project.data;
 const d = t(lang).common;
 const detail = projectHref(lang, project);
 const host = url ? new URL(url).host : undefined;
@@ -26,29 +29,49 @@ const Heading = `h${level ?? (wide ? 2 : 3)}` as const;
   {
     cover && (
       <figure class="shot">
-        <a href={detail} class="fig ticks" tabindex="-1" aria-hidden="true">
+        <a href={detail} class="fig ticks unveil" tabindex="-1" aria-hidden="true">
           <Picture
             src={cover}
             alt=""
             formats={['avif', 'webp']}
             fallbackFormat="jpg"
-            widths={[480, 800, 1200, 1600]}
-            sizes={wide ? '(min-width: 60rem) 60vw, 100vw' : '(min-width: 60rem) 45vw, 100vw'}
+            widths={[480, 800, 1200, 1600, 2200]}
+            sizes={wide ? '(min-width: 60rem) 66vw, 100vw' : '(min-width: 60rem) 45vw, 100vw'}
             loading={eager ? 'eager' : 'lazy'}
             fetchpriority={eager ? 'high' : undefined}
           />
         </a>
-        {host && <figcaption class="num">{host}</figcaption>}
+        {host && <figcaption class="label"><span class="num">↳</span> {host}</figcaption>}
       </figure>
     )
   }
   <div class="text">
+    <p class="label meta">
+      {index !== undefined && <span class="num">{String(index).padStart(2, '0')}</span>}
+      <span>{category}</span>
+    </p>
     <Heading class="title"><a href={detail}>{title}</a></Heading>
-    <p class="label">{category}</p>
     <p class="summary">{summary}</p>
-    {role && wide && <p class="label">{d.role}: {role}</p>}
+    {
+      wide && (
+        <dl class="spec">
+          {role && (
+            <div>
+              <dt>{d.role}</dt>
+              <dd>{role}</dd>
+            </div>
+          )}
+          {stack.length > 0 && (
+            <div>
+              <dt>{d.stack}</dt>
+              <dd>{stack.join(' / ')}</dd>
+            </div>
+          )}
+        </dl>
+      )
+    }
     <p class="links">
-      <a class="link" href={detail} aria-label={`${d.caseStudy}: ${title}`}>{d.caseStudy}</a>
+      <a class="link" href={detail} aria-label={`${d.caseStudy}: ${title}`}>{d.caseStudy}<ArrowRight aria-hidden="true" /></a>
       {url && <ExtLink href={url} lang={lang} class="link">{d.visitSite}</ExtLink>}
     </p>
     {cover && coverAlt && <p class="sr-only">{coverAlt}</p>}
@@ -64,7 +87,7 @@ const Heading = `h${level ?? (wide ? 2 : 3)}` as const;
   }
 
   .wide {
-    align-items: center;
+    align-items: end;
   }
 
   .fig {
@@ -76,35 +99,48 @@ const Heading = `h${level ?? (wide ? 2 : 3)}` as const;
     aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top;
+    filter: grayscale(0.35) brightness(0.88);
+    transition:
+      transform 1.2s var(--ease-out),
+      filter var(--dur-long) var(--ease-out);
   }
 
-  .fig:hover {
-    background: var(--color-paper-2);
-  }
-
-  figcaption {
-    margin-top: var(--space-sm);
-    color: var(--color-muted);
+  /* Hover brings the capture to full colour and a slow push-in: attention, not decoration. */
+  .feature:hover .fig :global(img),
+  .fig:focus-visible :global(img) {
+    transform: scale(1.03);
+    filter: none;
   }
 
   .text {
     display: grid;
-    gap: var(--space-sm);
+    gap: var(--space-md);
     align-content: start;
   }
 
+  .meta {
+    display: flex;
+    gap: var(--space-md);
+  }
+
+  .meta .num {
+    color: var(--color-ink);
+  }
+
   .title {
-    font-size: var(--text-2xl);
-  }
-
-  .wide .title {
-    font-size: var(--text-head);
-  }
-
-  .wide h2.title {
     max-width: none;
-    font-size: var(--text-section);
-    text-wrap: balance;
+    font-size: var(--text-head);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  /* Sized to its text column: project names are single long words (Audiovisual, Auténtico) that must never break. */
+  .wide .title {
+    font-size: clamp(2rem, 3.4vw + 0.25rem, 4.25rem);
+    letter-spacing: var(--tracking-section);
+    overflow-wrap: normal;
   }
 
   .title a {
@@ -112,12 +148,16 @@ const Heading = `h${level ?? (wide ? 2 : 3)}` as const;
   }
 
   .title a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
+    color: var(--color-ink-2);
   }
 
   .summary {
+    max-width: 48ch;
     color: var(--color-ink-2);
+  }
+
+  .spec {
+    margin-top: var(--space-sm);
   }
 
   .links {
@@ -126,11 +166,16 @@ const Heading = `h${level ?? (wide ? 2 : 3)}` as const;
 
   @media (min-width: 60rem) {
     .wide {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
     }
 
-    .wide:nth-child(even) {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    /* On the Digital page features alternate sides down the page. */
+    :global(.list) > .wide:nth-child(even) {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+
+    :global(.list) > .wide:nth-child(even) .shot {
+      order: 2;
     }
   }
 </style>

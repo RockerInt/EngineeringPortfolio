@@ -4,18 +4,27 @@ interface Props {
   label: string;
   /** One line under the heading. */
   title?: string;
+  /** Section identifier, e.g. 03. Rendered as mono metadata before a running hairline. */
+  index?: number;
+  /** Mono tag at the end of the identifier line. */
+  tag?: string;
   id?: string;
-  /** A register sheet: one step darker. */
+  /** One surface step up. */
   band?: boolean;
 }
 
-const { label, title, id, band = false } = Astro.props;
+const { label, title, index, tag, id, band = false } = Astro.props;
+const tight = label.split(/\s+/).some((word) => word.length > 12);
 ---
 
 <section class:list={['section', { band }]} id={id}>
   <div class="container">
     <header class="head">
-      <h2>{label}</h2>
+      <p class="ident label" aria-hidden="true">
+        {index !== undefined && <span class="num">[{String(index).padStart(2, '0')}]</span>}
+        {tag && <span>{tag}</span>}
+      </p>
+      <h2 class:list={{ tight }}>{label}</h2>
       {title && <p class="lead">{title}</p>}
     </header>
     <slot />

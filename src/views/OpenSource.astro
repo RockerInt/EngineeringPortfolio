@@ -95,10 +95,16 @@ const repos = (await getProjects(lang)).filter((p) => p.data.repo);
   }
 
   .idx {
-    font-size: var(--text-xl);
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.5rem, 4vw + 1rem, 4.5rem);
+    letter-spacing: -0.05em;
+    line-height: 0.85;
+    color: var(--color-muted);
   }
 
   .path {
+    font-size: var(--text-sm);
     color: var(--color-ink-2);
     overflow-wrap: anywhere;
   }
@@ -111,9 +117,7 @@ const repos = (await getProjects(lang)).filter((p) => p.data.repo);
 
   h2 {
     max-width: none;
-    overflow-wrap: break-word;
-    min-width: 0;
-    text-wrap: balance;
+    font-size: var(--text-section);
   }
 
   h2 a {
@@ -121,8 +125,7 @@ const repos = (await getProjects(lang)).filter((p) => p.data.repo);
   }
 
   h2 a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
+    color: var(--color-ink-2);
   }
 
   .summary {
@@ -136,10 +139,11 @@ const repos = (await getProjects(lang)).filter((p) => p.data.repo);
   }
 
   .why h3 {
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    letter-spacing: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 400;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
     color: var(--color-muted);
   }
 

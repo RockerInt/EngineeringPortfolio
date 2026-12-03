@@ -6,54 +6,65 @@ interface Props {
 }
 
 // Conceptual drawing of DSR.Architecture. Every label maps to a package or type that exists in the
-// public repository; planned packages are drawn outside the layers, dashed.
+// public repository; planned packages are drawn outside the layers, dashed, and named as planned.
 const g = t(Astro.props.lang).diagram;
 ---
 
-<figure class="arch diagram" aria-label={g.label}>
+<figure class="arch" aria-label={g.label}>
   <div class="sheet ticks">
-    <div class="ring">
-      <div class="ring-head">
-        <p class="name">{g.infrastructure.name}</p>
-        <p class="dep">{g.dependsOn} {g.application.name}</p>
-      </div>
-      <p class="hint">{g.infrastructure.text}</p>
-      <ul class="items">{g.infrastructure.items.map((item) => <li>{item}</li>)}</ul>
-
+    <div class="plot">
       <div class="ring">
         <div class="ring-head">
-          <p class="name">{g.application.name}</p>
-          <p class="dep">{g.dependsOn} {g.domain.name}</p>
+          <p class="name"><span class="code">L3</span>{g.infrastructure.name}</p>
+          <p class="dep">{g.dependsOn} {g.application.name} <span aria-hidden="true">↘</span></p>
         </div>
-        <p class="hint">{g.application.text}</p>
-        <dl class="lines">
-          <div>
-            <dt>{g.application.pipeline}</dt>
-            <dd><ol class="items flow">{g.application.items.map((item) => <li>{item}</li>)}</ol></dd>
-          </div>
-          <div>
-            <dt>{g.application.contracts}</dt>
-            <dd><ul class="items">{g.application.contractItems.map((item) => <li>{item}</li>)}</ul></dd>
-          </div>
-        </dl>
+        <p class="hint">{g.infrastructure.text}</p>
+        <ul class="items">{g.infrastructure.items.map((item) => <li>{item}</li>)}</ul>
 
-        <div class="ring core">
+        <div class="ring">
           <div class="ring-head">
-            <p class="name">{g.domain.name}</p>
-            <p class="dep">{g.dependsOn} {g.nothing}</p>
+            <p class="name"><span class="code">L2</span>{g.application.name}</p>
+            <p class="dep">{g.dependsOn} {g.domain.name} <span aria-hidden="true">↘</span></p>
           </div>
-          <p class="hint">{g.domain.text}</p>
-          <ul class="items">{g.domain.items.map((item) => <li>{item}</li>)}</ul>
+          <p class="hint">{g.application.text}</p>
+          <dl class="lines">
+            <div>
+              <dt>{g.application.pipeline}</dt>
+              <dd><ol class="items flow">{g.application.items.map((item) => <li>{item}</li>)}</ol></dd>
+            </div>
+            <div>
+              <dt>{g.application.contracts}</dt>
+              <dd><ul class="items">{g.application.contractItems.map((item) => <li>{item}</li>)}</ul></dd>
+            </div>
+          </dl>
+
+          <div class="ring core">
+            <div class="ring-head">
+              <p class="name"><span class="code">L1</span>{g.domain.name}</p>
+              <p class="dep">{g.dependsOn} {g.nothing}</p>
+            </div>
+            <p class="hint">{g.domain.text}</p>
+            <ul class="items">{g.domain.items.map((item) => <li>{item}</li>)}</ul>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="ring planned">
-      <div class="ring-head">
-        <p class="name">{g.planned.name}</p>
-        <p class="dep">{g.planned.text}</p>
+    <div class="side">
+      <div class="ring planned">
+        <div class="ring-head">
+          <p class="name"><span class="code">L+</span>{g.planned.name}</p>
+        </div>
+        <p class="hint">{g.planned.text}</p>
+        <ul class="items">{g.planned.items.map((item) => <li>{item}</li>)}</ul>
       </div>
-      <ul class="items">{g.planned.items.map((item) => <li>{item}</li>)}</ul>
+
+      <dl class="legend">
+        <dt class="label">{g.legend.title}</dt>
+        <dd><span class="key solid" aria-hidden="true"></span>{g.legend.built}</dd>
+        <dd><span class="key dashed" aria-hidden="true"></span>{g.legend.planned}</dd>
+        <dd><span class="key arrow" aria-hidden="true">↘</span>{g.legend.direction}</dd>
+      </dl>
     </div>
   </div>
 
@@ -65,45 +76,47 @@ const g = t(Astro.props.lang).diagram;
     min-width: 0;
   }
 
+  /* The drawing sheet: a faint dot grid under hairline frames. */
   .sheet {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-lg);
-    padding: var(--space-xl);
-    border: var(--rule-hair) solid var(--color-sheet-rule, var(--color-rule));
+    gap: var(--space-xl);
+    padding: clamp(var(--space-md), 3vw, var(--space-2xl));
+    border: var(--rule-hair) solid var(--color-rule);
+    background:
+      radial-gradient(circle, var(--color-rule) 1px, transparent 1.5px) 0 0 / 24px 24px,
+      var(--color-paper);
   }
 
-  /* Each layer is a keyline; nesting is the dependency rule. */
+  @media (min-width: 68rem) {
+    .sheet {
+      grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+    }
+  }
+
+  /* Each layer is a frame; nesting is the dependency rule. Each step inward is a shade lighter. */
   .ring {
     display: grid;
     gap: var(--space-sm);
-    padding: var(--space-lg);
+    padding: clamp(var(--space-md), 2vw, var(--space-lg));
     border: var(--rule-hair) solid var(--color-rule);
-    border-radius: var(--radius-layer, 0);
-    background: var(--color-paper-2);
+    background: rgb(255 255 255 / 0.02);
   }
 
   .ring .ring {
-    margin-top: var(--space-sm);
-    background: var(--color-paper);
+    margin-top: var(--space-md);
   }
 
   .ring.core {
-    border-width: var(--rule-heavy);
-    border-color: var(--color-accent);
-    background: var(--color-paper);
+    border-color: var(--color-ink);
+    background: radial-gradient(120% 140% at 0% 0%, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+    box-shadow: 0 0 60px rgb(255 255 255 / 0.05);
   }
 
   .ring.planned {
     border-style: dashed;
-    border-color: var(--color-planned, var(--color-rule));
+    border-color: var(--color-planned);
     background: none;
-  }
-
-  .planned .name,
-  .planned .items li {
-    color: var(--color-planned, inherit);
-    border-color: var(--color-planned, var(--color-rule-2));
   }
 
   .ring-head {
@@ -115,27 +128,32 @@ const g = t(Astro.props.lang).diagram;
   }
 
   .name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
     font-family: var(--font-display);
-    font-weight: var(--display-weight);
+    font-weight: var(--weight-display);
     font-size: var(--text-title);
-    letter-spacing: var(--tracking-display);
-    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    line-height: 1.1;
   }
 
+  .code,
   .dep,
-  .hint,
   dt {
-    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 400;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
     color: var(--color-muted);
-  }
-
-  .dep,
-  dt {
-    font-weight: 500;
   }
 
   .hint {
     max-width: 60ch;
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
   }
 
   .items {
@@ -147,17 +165,60 @@ const g = t(Astro.props.lang).diagram;
   .items li {
     padding: var(--space-2xs) var(--space-sm);
     border: var(--rule-hair) solid var(--color-rule);
-    border-radius: var(--radius-pill);
     background: var(--color-paper);
-    font-size: var(--text-sm);
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
     white-space: nowrap;
   }
 
-  /* The pipeline is an ordered run: cells joined on one line. */
-  /* The pipeline: an ordered run of pills, each feeding the next. */
+  .core .items li {
+    border-color: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  }
+
+  .planned .items li {
+    border-style: dashed;
+    color: var(--color-planned);
+  }
+
+  /* The pipeline: an ordered run of stages, each feeding the next. */
+  .flow {
+    gap: var(--space-xs) 0;
+    counter-reset: stage;
+  }
+
   .flow li {
-    border-color: color-mix(in oklab, var(--color-accent) 35%, var(--color-rule));
+    counter-increment: stage;
+  }
+
+  .flow li::before {
+    content: counter(stage) ' ';
+    color: var(--color-muted);
+  }
+
+  .flow li + li {
+    margin-left: var(--space-lg);
+    position: relative;
+  }
+
+  .flow li + li::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: var(--space-lg);
+    height: 1px;
+    background: var(--color-muted);
+  }
+
+  /* Narrow sheets: the run stacks, so the joining lines would point at nothing. */
+  @media (max-width: 47.99rem) {
+    .flow li + li {
+      margin-left: 0;
+    }
+
+    .flow li + li::after {
+      display: none;
+    }
   }
 
   .lines {
@@ -168,23 +229,53 @@ const g = t(Astro.props.lang).diagram;
   .lines > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2xs) var(--space-md);
+    gap: var(--space-xs) var(--space-md);
     align-items: baseline;
   }
 
   @media (min-width: 48rem) {
     .lines > div {
-      grid-template-columns: 6rem minmax(0, 1fr);
+      grid-template-columns: 7rem minmax(0, 1fr);
     }
   }
 
-  @media (max-width: 40rem) {
-    .sheet {
-      padding: var(--space-md);
-    }
+  .side {
+    display: grid;
+    gap: var(--space-xl);
+    align-content: start;
+  }
 
-    .ring {
-      padding: var(--space-md);
-    }
+  .legend {
+    display: grid;
+    gap: var(--space-sm);
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .legend dd {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .key {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 14px;
+    flex: none;
+  }
+
+  .key.solid {
+    border: 1px solid var(--color-ink);
+  }
+
+  .key.dashed {
+    border: 1px dashed var(--color-planned);
+  }
+
+  .key.arrow {
+    font-family: var(--font-mono);
+    color: var(--color-ink);
   }
 </style>

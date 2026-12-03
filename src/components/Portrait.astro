@@ -16,7 +16,7 @@ const d = t(lang);
 ---
 
 <figure class="portrait">
-  <div class="fig photo ticks">
+  <div class="fig ticks unveil">
     <Picture
       src={portrait}
       alt={d.portraitAlt}
@@ -28,12 +28,13 @@ const d = t(lang);
       fetchpriority={eager ? 'high' : undefined}
     />
   </div>
-  <figcaption class="label">{SITE.name}, {d.location}</figcaption>
+  <figcaption class="label"><span class="num">↳</span> {SITE.name} / {d.location}</figcaption>
 </figure>
 
 <style>
   .portrait :global(img) {
     aspect-ratio: 4 / 5;
     object-fit: cover;
+    filter: grayscale(1) contrast(1.08) brightness(0.92);
   }
 </style>

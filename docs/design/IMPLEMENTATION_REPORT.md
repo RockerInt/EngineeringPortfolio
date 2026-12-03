@@ -1,63 +1,92 @@
-# Informe de implementación
+# Implementation Report: Dark Experimental Engineering
 
-Fecha: 2026-11-26. Base: commit `996ebd2`. Los cambios están en el árbol de trabajo, **sin commit ni despliegue**.
+Date: 2026-12-03 · Branch: `design/dark-experimental` (uncommitted at time of writing)
+Design rationale: [`GLOBAL_REDESIGN.md`](./GLOBAL_REDESIGN.md). This report replaces the previous Hallmark/Ribbon report, which is still in git history.
 
-## Qué cambió
+## 1. What changed
 
-| Archivo | Cambio |
+A site-wide visual redesign. Routing, content collections, i18n structure, SEO, CSP and the résumé PDF pipeline are unchanged.
+
+- **Design system** rewritten: `tokens.css` (monochrome palette, Archivo/Inter/JetBrains Mono, fluid scale, motion tokens), `base.css`, `motion.css` (focus-in / reveal / unveil), `global.css` (identifiers, metadata, buttons, figures with corner ticks, registers, prose, print).
+- **Atmosphere**: one fixed grain layer site-wide. Static light (`.atmos`) behind page heads, the closing CTA and the footer. The WebGL field on the home hero only.
+- **Every page and shared component restyled.** Nothing was redesigned in isolation.
+
+## 2. Pages and components redesigned
+
+| Area | Change |
 |---|---|
-| `src/components/ArchDiagram.astro` (nuevo) | Diagrama conceptual de DSR.Architecture en HTML/CSS, bilingüe. |
-| `src/views/Home.astro` | Hero con una acción primaria y sin rejilla decorativa; se elimina el díptico de áreas; "Trabajo seleccionado" a ancho completo con capítulos A / B. |
-| `src/views/ProjectDetail.astro` | El caso DSR.Architecture abre con el diagrama. |
-| `src/components/ContactCta.astro` | Cierre tipográfico con el correo como elemento principal; sin degradado. |
-| `src/components/Footer.astro` | Pie de una fila; lista todas las páginas, incluida Código abierto. |
-| `src/components/Header.astro`, `src/i18n/routes.ts` | Navegación de 6 entradas (`NAV`) y `FOOTER_NAV` con las 7; punto de corte del menú de 72 a 64 rem. |
-| `src/components/Timeline.astro` | Filas compactas tipo libro mayor; punto en el cargo actual. |
-| `src/components/ModuleMap.astro` | Tabla reglada en lugar de cajas. |
-| `src/components/Portrait.astro` | Sin borde ni barra de pie. |
-| `src/components/WorkRow.astro`, `WorkFeature.astro` | Nivel de encabezado configurable; corrección de columnas en filas alternas. |
-| `src/styles/global.css` | Tecnologías como línea en mono; radio único; cifras tabulares. |
-| `src/i18n/en.ts`, `es.ts` | Textos del diagrama; se retiran dos claves sin uso. |
-| `public/resume/*.pdf` | Regenerados (2 páginas cada uno). |
+| Header (global navigation) | Translucent blurred bar, monolith glyph + uppercase name, numbered mono links with drawn underline, EN / ES two-state switch, full-height numbered mobile panel (≤76rem). |
+| Footer | Brand statement in two tones, three columns with mono labels, edge-cut name wordmark (decorative). |
+| Home hero | Full-screen. Status line derived from the open-ended role in `src/content/experience`, monumental name as h1 with the role, the brand statement, value proposition, magnetic primary CTA, a profile "console" of spec cells, scroll cue, WebGL field behind. |
+| Home 01, Two lines of work | Lettered/counted columns, numbered registers. |
+| Home 02, Selected work | DSR.Architecture flagship with the redrawn architecture diagram, register rows for the other projects, then an asymmetric digital set (one full-width, two offset). |
+| Home 03, Profile | Grayscale portrait in a ticked frame, display-type statement. |
+| Home 04, Experience | Light numeral year markers, uppercase orgs, mono periods, live square on the current role. |
+| Home 05, Expertise | Ruled specification grid of seven domains (no pills). |
+| Contact CTA | Display-size question, framed magnetic email that inverts on hover. |
+| Page heads (all inner pages) | Mono breadcrumb, uppercase h1, 12-column guide lines, static light. |
+| About | Asymmetric intro, trajectory with light numeral periods, numbered principles. |
+| Engineering | Case-study rows, the architecture drawing, a new **SystemMap** (DSR.Architecture → DsrWebApp / UserPermissionApi, labelled with the packages each uses per their READMEs), numbered focus areas. |
+| Digital Experiences | Large alternating showcases with index, category, role/stack spec rows, unveil-on-scroll and colour-on-hover captures. |
+| Experience | Full timeline with sticky year/period column. |
+| Open Source, Résumé, Contact, Project detail, 404 | Same primitives: light numeral indexes, mono metadata, large "Next" link, mono module names. |
+| ArchDiagram | Now a technical drawing on a dot-grid sheet: layer codes L1–L3, square frames, numbered pipeline joined by connectors, highlighted Domain core, dashed "Planned" frame in a side column with a legend (built / planned / dependency direction). |
 
-Sin dependencias nuevas. Sin JavaScript nuevo: el único script sigue siendo el del menú móvil. No se eliminó ninguna ruta: siguen siendo 31 páginas.
+### Content edits (both languages)
 
-## Contenido
+- `home.hero`: words for the status line (`now`, `at`) and the scroll cue. The role and organisation come from the experience collection, not from copy.
+- `skills`: same items, regrouped under the brief's domain names and order: Software Architecture, Backend Engineering, Distributed Systems, Data & Persistence, Cloud & DevOps, Frontend Engineering, Engineering Practices. This also changes the labels on `/resume/` and therefore in the printed PDF.
+- `diagram.legend`: legend labels for the architecture drawing.
+- `engineering.system`: labels for SystemMap and the package lists each application uses (from the repositories' READMEs as quoted in `src/content/projects`).
 
-No se añadió ningún dato profesional. El diagrama solo nombra paquetes y tipos ya descritos en el caso de estudio, verificados antes contra el repositorio público: capas Dominio, Aplicación e Infraestructura; behaviors de validación, autorización, transacción, idempotencia, logging, métricas y excepciones; contratos de repositorio de lectura y escritura y unidad de trabajo; EF Core, MongoDB, SQL Server, SQLite y proveedor HTTP. Outbox y Event Sourcing aparecen fuera de las capas, en discontinua, como "Planeado — aún no está en el repositorio".
+No metric, achievement, client, availability claim or project status was added. Status squares render only for `stage: in-development` and for the open-ended role.
 
-## Antes y después
+## 3. Dependencies
 
-Capturas en `screenshots/before/` y `screenshots/after/` con el mismo script y los mismos viewports. Escritorio y móvil son página completa; portátil y tableta, primer viewport.
+| Change | Package | Why |
+|---|---|---|
+| Added | `@fontsource-variable/archivo` | Display face for monumental uppercase headlines. Weight axis only. OFL. |
+| Added | `@fontsource-variable/inter` | Body face named in the brief. Variable, one file per subset. OFL. |
+| Removed | `@fontsource/figtree`, `@fontsource/instrument-sans` | Replaced by the above. |
+| Kept | `@fontsource/jetbrains-mono` | Metadata face. |
 
-| Página | Qué mirar |
+**Not added:** React, three.js, @react-three/fiber, drei, GSAP, Tailwind, shadcn, Lenis. The 3D scene is about 150 lines of WebGL 1 in `src/scripts/hero-field.ts` (3.0 KB gzipped). The reveals are CSS. See GLOBAL_REDESIGN §6 for the bundle comparison.
+
+## 4. Interactions implemented
+
+| Interaction | Where | Notes |
+|---|---|---|
+| Blur-to-focus staggered entrance | Home hero, every page head | CSS, `--i` stagger |
+| Scroll reveal | Section heads, rows, cells, diagram frames | CSS scroll timeline, fixed 240px range |
+| Image unveil | Showcases, portrait, detail covers | CSS scroll timeline, clip-path |
+| Liquid shader + monolith, pointer-reactive | Home hero | WebGL. Idle start, native resolution up to 2× DPR within a pixel budget that halves on slow GPUs, antialiased silhouette, pauses off-screen and in hidden tabs, still frame with reduced motion, off below 48rem and with Save-Data, CSS fallback scene |
+| Magnetic CTAs | Hero primary button, closing email | Fine pointers only, never with reduced motion |
+| Hover states | Rows (title shift, arrow), captures (colour + push-in), nav (drawn underline), nodes, cells, buttons (invert) | transform/opacity/colour only |
+| Live square | Current role, in-development project | The only looping animation besides the scroll cue |
+
+## 5. Build and validation results
+
+| Check | Result |
 |---|---|
-| `home-desktop.jpg` | Sin díptico; capítulos A / B; diagrama; tres proyectos digitales; cierre y pie nuevos. |
-| `home-mobile.jpg` | Diagrama apilado legible; jerarquía de acciones del hero. |
-| `dsr-architecture-desktop.jpg` | Diagrama de apertura; componentes como tabla. |
-| `digital-desktop.jpg` | Fila alterna con la captura en la columna ancha. |
-| `experience-desktop.jpg` | Stack como línea; punto en el cargo actual. |
-| `about-laptop.jpg` | Retrato sin tarjeta. |
-| `home-es-tablet.jpg` | Cabecera en español. |
+| `pnpm validate` (astro check + build + `verify-dist`) | 0 errors, 0 warnings. 31 pages verified (links, one h1, heading order, lang, SEO tags, content rules) |
+| axe-core (WCAG 2 A/AA, 2.1 AA, best practices) on home, about, engineering, DSR detail, digital, experience, open source, résumé, contact, `/es/`, 404 | No violations (the decorative 404 numeral was raised to muted ink after the first run) |
+| Contrast | ink 19.0:1, ink-2 10.0:1, muted 5.85:1 on the page field. Muted 5.33:1 on the lightest surface |
+| Keyboard | First Tab → skip link, second → brand. Visible `:focus-visible` outline. Escape closes the mobile menu and returns focus to the toggle |
+| Horizontal overflow | None at 375, 768, 1440 (EN and ES pages sampled). Header measured at 1100/1200/1280 in Spanish, which moved the nav collapse to 76rem |
+| Reduced motion | Full-page captures under `reducedMotion: 'reduce'` render every section in its final state |
+| End-of-page reveals | Scrolled to the bottom of 8 pages: every block in view at full opacity |
+| Print | `/resume/` printed to A4: white paper, sentence-case heads, no grain/atmosphere/chrome, layout intact |
+| CSP | No change needed. All scripts are bundled files, the grain is a `data:` image, inline `--i` styles are covered by `'unsafe-inline'` styles |
+| JS shipped (gzipped) | Inner pages ≈ 0.4 KB. Home ≈ 3.8 KB |
+| Independent code review | No blocking defects. Applied: context-loss handling (no dead render loop), mediump fallback when highp is unavailable, magnetic rule no longer drops button transitions, status line derived from content instead of hardcoded |
 
-Valoración: los cambios D1, D4–D6 y D8 mejoran de forma clara la presentación del trabajo y el cierre. El hero, la experiencia y las habilidades ya eran sólidos y cambian poco a propósito.
+## 6. Remaining limitations
 
-## Validación realizada
-
-| Comprobación | Resultado |
-|---|---|
-| `pnpm validate` (`astro check` + build + verificador) | 0 errores, 0 avisos; 31 páginas; verificador en verde. |
-| Desbordamiento horizontal | 0 elementos en 13 páginas × 7 anchos (320, 390, 768, 1024, 1040, 1280, 1440). |
-| Menú móvil, cambio de idioma, skip link | Todas las aserciones pasan. |
-| Lighthouse (Home y caso DSR, móvil) | 100 / 100 / 100 / 100. |
-| PDF de hoja de vida | Regenerados; 2 páginas cada uno. |
-| Inspección visual | Home a 1440, 1024 y 390; cabecera en español a 1040; caso DSR y Experiencia a 1280; Acerca de a 1280. |
-
-**No verificado:** Safari y Firefox; lector de pantalla real; navegación por teclado más allá del menú y el skip link; las páginas Contacto, Hoja de vida y Código abierto solo pasaron las comprobaciones automáticas, no una revisión visual. El despliegue en Cloudflare no se ha probado con estos cambios.
-
-## Siguientes pasos sugeridos
-
-1. Capturas reales de DsrWebApp en ejecución, para dar al segundo proyecto de ingeniería material propio.
-2. Un extracto de código real de DSR.Architecture (por ejemplo, una especificación) en su caso de estudio.
-3. Dominios definitivos de Legado's y Auténtico Café: los marcos muestran hoy el host `vercel.app`.
-4. Las capturas de `screenshots/references/` son de sitios de terceros; conviene excluirlas si el repositorio se hace público.
+- **The reference file was not available.** `experience-hero.tsx` was not in the repository or nearby folders. The translation follows the brief's detailed description of it. If the file has specific details (exact shader, typography), a follow-up pass can align them.
+- **No WebGL context restore.** After a GPU reset the static CSS scene stays for the rest of the visit (marked `ponytail:` in `hero-field.ts`).
+- **The field's eligibility is checked once at load.** Widening a narrow window does not start it later. The pointer listener stays attached while the hero is off-screen (cheap: it only stores two numbers).
+- **Scroll-timeline reveals** need Chromium or Safari 26+. Elsewhere content simply appears without animation, by design.
+- **Résumé PDFs in `public/resume/` were not regenerated.** Their content is unchanged, but the skill-group labels and fonts differ from the new print output. Run `pnpm build && pnpm resume:pdf && pnpm build` once the new labels are approved.
+- **Lighthouse / Core Web Vitals** were not measured in this pass. The JS and font budgets are small and the field starts after load, but a field measurement on the deployed preview is still due.
+- **Older design docs** (`docs/design/DESIGN_AUDIT.md`, `DESIGN_DECISIONS.md`, `VISUAL_DIRECTION.md`, `DESIGN_REFERENCES.md`) describe the previous system. `/design.md` now carries a "superseded" note. The others were left untouched.
+- **Engineering imagery:** no real application screenshots exist for Alwon, DsrWebApp or UserPermissionApi in the repository. Their representation is the architecture drawing, the system map and the module maps. No mock-up was fabricated.

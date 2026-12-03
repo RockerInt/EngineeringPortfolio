@@ -56,15 +56,15 @@ const downloads = [lang, ...LANGS.filter((l) => l !== lang)].flatMap((l) => {
     </div>
   </PageHero>
 
-  <Section label={r.experienceLabel}>
+  <Section index={1} label={r.experienceLabel}>
     <Timeline lang={lang} level={3} />
   </Section>
 
-  <Section label={r.skillsLabel} band>
+  <Section index={2} label={r.skillsLabel} band>
     <SkillGroups lang={lang} />
   </Section>
 
-  <Section label={d.about.backgroundLabel}>
+  <Section index={3} label={d.about.backgroundLabel}>
     <Background lang={lang} />
   </Section>
 </Base>
@@ -77,10 +77,11 @@ const downloads = [lang, ...LANGS.filter((l) => l !== lang)].flatMap((l) => {
   .contacts {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2xs) var(--space-lg);
     margin-top: var(--space-lg);
-    font-size: var(--text-sm);
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
     color: var(--color-ink-2);
   }
 
@@ -102,14 +103,13 @@ const downloads = [lang, ...LANGS.filter((l) => l !== lang)].flatMap((l) => {
   }
 
   .sum h2 {
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    letter-spacing: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 400;
+    letter-spacing: var(--tracking-mono);
     line-height: 1.5;
-    text-transform: none;
+    text-transform: uppercase;
     color: var(--color-muted);
-    text-wrap: balance;
   }
 
   .summary {

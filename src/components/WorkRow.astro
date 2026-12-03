@@ -1,4 +1,5 @@
 ---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Status from './Status.astro';
 import type { Lang } from '@/i18n';
 import { projectHref, type Project } from '@/lib/content';
@@ -27,71 +28,102 @@ const { title, summary, category, stack } = project.data;
     <div class="meta">
       <span class="label">{category}</span>
       <Status project={project} lang={lang} />
-      <span class="stack">{stack.slice(0, 5).join(', ')}</span>
+      <span class="tags">{stack.slice(0, 5).map((s) => <span class="tag">{s}</span>)}</span>
     </div>
+    <ArrowUpRight class="go" aria-hidden="true" />
   </a>
 </li>
 
 <style>
-  li {
-    border-bottom: var(--rule-hair) solid var(--color-rule-2);
-  }
-
-  /* A register row: the whole line links, and darkens one step on hover. */
+  /* A register row: the whole line links. Hover shifts the title and lights the arrow. */
   .row {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md) var(--gap-columns);
-    padding: var(--space-lg) var(--space-md);
+    padding-block: var(--space-xl);
     text-decoration: none;
-    transition: background-color var(--dur-short) var(--ease-out);
   }
 
-  .row:hover {
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--gutter) * -0.5);
+    z-index: -1;
     background: var(--color-paper-3);
+    opacity: 0;
+    transition: opacity var(--dur-short) var(--ease-out);
   }
 
-  .row:active {
-    background: var(--color-paper-2);
+  .row:hover::before {
+    opacity: 1;
   }
 
   .idx {
-    font-size: var(--text-xl);
+    font-size: var(--text-xs);
+    color: var(--color-muted);
   }
 
-  /* The title carries the link's underline, cleared on hover like every link. */
   .title {
+    max-width: none;
     font-size: var(--text-head);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+    font-weight: var(--weight-display);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    text-transform: uppercase;
+    transition: transform var(--dur-short) var(--ease-out);
   }
 
   .row:hover .title {
-    text-decoration-color: transparent;
+    transform: translateX(var(--space-xs));
+  }
+
+  .body {
+    padding-right: var(--space-xl);
   }
 
   .body p {
-    margin-top: var(--space-sm);
-    max-width: 58ch;
+    margin-top: var(--space-md);
+    max-width: 56ch;
     color: var(--color-ink-2);
   }
 
   .meta {
     display: grid;
-    gap: var(--space-2xs);
+    gap: var(--space-xs);
     align-content: start;
-    font-size: var(--text-sm);
   }
 
-  .stack {
+  .meta :global(.status) {
     color: var(--color-ink-2);
+  }
+
+  .go {
+    position: absolute;
+    top: var(--space-xl);
+    right: 0;
+    width: 24px;
+    height: 24px;
+    color: var(--color-muted);
+    transition:
+      transform var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out);
+  }
+
+  .row:hover .go {
+    color: var(--color-ink);
+    transform: translate(3px, -3px);
   }
 
   @media (min-width: 60rem) {
     .row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 7fr) minmax(0, 4fr);
-      padding-block: var(--space-xl);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 7fr) minmax(0, 3fr) minmax(0, 1fr);
+      padding-block: var(--space-2xl);
+    }
+
+    .go {
+      top: var(--space-2xl);
     }
   }
 </style>

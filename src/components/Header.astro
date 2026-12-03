@@ -20,7 +20,8 @@ const isUnder = (key: PageKey) => page === 'openSource' && key === 'engineering'
 <header class="site-header">
   <div class="container bar">
     <a class="brand" href={href(lang, 'home')} aria-current={page === 'home' ? 'page' : undefined}>
-      {SITE.name}
+      <span class="mark" aria-hidden="true"></span>
+      <span>{SITE.name}</span>
     </a>
 
     <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
@@ -30,18 +31,19 @@ const isUnder = (key: PageKey) => page === 'openSource' && key === 'engineering'
     </button>
 
     <nav id="site-nav" class="nav" aria-label={d.nav.main} data-menu>
-      <ul>
+      <ol>
         {
-          NAV.map((key) => (
+          NAV.map((key, i) => (
             <li>
               {/* On a detail page the parent section stays highlighted but is not "the current page". */}
               <a href={href(lang, key)} aria-current={page === key ? (sub ? 'true' : 'page') : isUnder(key) ? 'true' : undefined}>
-                {d.nav[key]}
+                <span class="idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span>{d.nav[key]}</span>
               </a>
             </li>
           ))
         }
-      </ul>
+      </ol>
       <LangSwitch lang={lang} page={page} sub={sub} />
     </nav>
   </div>
@@ -55,6 +57,7 @@ const isUnder = (key: PageKey) => page === 'openSource' && key === 'engineering'
     const setOpen = (isOpen: boolean) => {
       toggle.setAttribute('aria-expanded', String(isOpen));
       menu.toggleAttribute('data-open', isOpen);
+      document.documentElement.toggleAttribute('data-menu-open', isOpen);
     };
 
     toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
@@ -68,13 +71,15 @@ const isUnder = (key: PageKey) => page === 'openSource' && key === 'engineering'
 </script>
 
 <style>
-  /* One bar a step darker than the page, a hairline under it. */
+  /* A translucent bar over the black field: the page shows through, blurred. */
   .site-header {
     position: sticky;
     top: 0;
     z-index: var(--z-sticky-nav);
-    background: var(--color-bar, var(--color-paper-3));
-    border-bottom: var(--rule-heavy) solid var(--color-rule);
+    background: var(--color-scrim);
+    -webkit-backdrop-filter: var(--blur-bar);
+    backdrop-filter: var(--blur-bar);
+    border-bottom: var(--rule-hair) solid var(--color-rule-2);
   }
 
   .bar {
@@ -82,82 +87,112 @@ const isUnder = (key: PageKey) => page === 'openSource' && key === 'engineering'
     align-items: center;
     justify-content: space-between;
     gap: var(--space-lg);
-    min-height: 72px;
+    min-height: var(--header-h);
   }
 
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 44px;
     font-family: var(--font-display);
-    font-weight: var(--display-weight);
-    font-size: var(--text-lg);
-    letter-spacing: var(--tracking-display);
-    text-transform: var(--head-case, none);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
   }
 
-  .brand:hover {
-    color: var(--color-ink-2);
+  /* The mark: a small monolith, the hero's object reduced to a glyph. */
+  .mark {
+    width: 8px;
+    height: 18px;
+    background: var(--color-ink);
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+
+  .brand:hover .mark {
+    transform: scaleY(0.6);
   }
 
   .nav,
-  .nav ul {
+  .nav ol {
     display: flex;
     align-items: center;
   }
 
   .nav {
-    gap: var(--space-lg);
+    gap: var(--space-xl);
   }
 
-  .nav ul {
+  .nav ol {
     gap: var(--space-lg);
   }
 
   .nav li a {
+    position: relative;
     display: flex;
     align-items: center;
-    min-height: 72px;
-    font-size: var(--text-sm);
-    font-weight: 500;
+    gap: var(--space-xs);
+    min-height: var(--header-h);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
     color: var(--color-ink-2);
     text-decoration: none;
     white-space: nowrap;
-    box-shadow: inset 0 0 0 0 var(--color-ink);
+  }
+
+  .idx {
+    color: var(--color-muted);
+  }
+
+  .nav li a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--color-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-short) var(--ease-out);
   }
 
   .nav li a:hover {
     color: var(--color-ink);
   }
 
-  /* Current section: the line itself, drawn heavier at the bar's foot. */
+  .nav li a:hover::after,
+  .nav li a[aria-current]::after {
+    transform: scaleX(1);
+  }
+
   .nav li a[aria-current] {
     color: var(--color-ink);
-    box-shadow: inset 0 -2px 0 0 var(--color-current, var(--color-ink));
   }
 
   .toggle {
     display: none;
     place-items: center;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     background: none;
     border: var(--rule-hair) solid var(--color-rule);
-    border-radius: var(--radius-pill);
     color: var(--color-ink);
     cursor: pointer;
   }
 
   .toggle:hover {
-    background: var(--color-paper);
-  }
-
-  .toggle:active {
-    transform: translateY(1px);
+    border-color: var(--color-ink);
   }
 
   .toggle :global(svg) {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
 
   .toggle :global(.icon-close),
@@ -169,50 +204,75 @@ const isUnder = (key: PageKey) => page === 'openSource' && key === 'engineering'
     display: block;
   }
 
-  @media (max-width: 68rem) {
+  /* Below laptop width the menu becomes a full-height panel of large, numbered links. */
+  @media (max-width: 76rem) {
     .toggle {
       display: grid;
     }
 
     .nav {
       display: none;
-      position: absolute;
-      top: 100%;
+      position: fixed;
+      top: var(--header-h);
       left: 0;
       right: 0;
+      height: calc(100dvh - var(--header-h));
       flex-direction: column;
       align-items: stretch;
-      gap: var(--space-lg);
-      max-height: calc(100dvh - 72px);
+      justify-content: space-between;
+      gap: var(--space-xl);
       overflow-y: auto;
-      padding: var(--space-xs) var(--gutter) var(--space-lg);
-      background: var(--color-bar, var(--color-paper-3));
-      border-bottom: var(--rule-heavy) solid var(--color-rule);
+      padding: var(--space-lg) var(--gutter) var(--space-xl);
+      background: var(--color-paper);
     }
 
     .nav[data-open] {
       display: flex;
     }
 
-    .nav ul {
+    .nav ol {
       flex-direction: column;
       align-items: stretch;
       gap: 0;
     }
 
     .nav li a {
-      min-height: 56px;
-      font-size: var(--text-lg);
+      gap: var(--space-md);
+      min-height: 64px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.5rem, 6vw, 2.25rem);
+      letter-spacing: -0.02em;
       border-bottom: var(--rule-hair) solid var(--color-rule-2);
     }
 
-    .nav li a[aria-current] {
-      box-shadow: inset 2px 0 0 0 var(--color-current, var(--color-ink));
-      padding-left: var(--space-md);
+    .nav li a::after {
+      display: none;
+    }
+
+    .idx {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: var(--text-2xs);
+      letter-spacing: var(--tracking-mono);
+    }
+
+    .nav li a[aria-current] .idx::before {
+      content: '■ ';
     }
 
     .nav :global(.lang) {
       align-self: flex-start;
+    }
+  }
+
+  :global(html[data-menu-open]) {
+    overflow: hidden;
+  }
+
+  @media (min-width: 76.0625rem) {
+    :global(html[data-menu-open]) {
+      overflow: visible;
     }
   }
 </style>
