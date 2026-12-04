@@ -367,6 +367,103 @@ const count = (n: number) => `(${String(n).padStart(2, '0')})`;
     }
   }
 
+  /* Phones: the hero is exactly one screen. Name and role hold the top, the actions sink to the
+     thumb zone, and the profile console steps out (its facts live on About, Résumé and the footer).
+     Sizes and gaps follow the screen's height, so the group also fits behind a browser's bars. */
+  @media (max-width: 47.99rem) {
+    .hero {
+      padding-block: clamp(20px, 3.5svh, 40px) clamp(20px, 3svh, 32px);
+    }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2.6svh, 28px);
+    }
+
+    h1 {
+      gap: clamp(10px, 1.8svh, 20px);
+    }
+
+    .name {
+      font-size: min(15vw, 10svh);
+    }
+
+    .role {
+      font-size: clamp(0.9375rem, 4.2vw, 1.125rem);
+    }
+
+    .statement {
+      font-size: clamp(1.25rem, 6vw, 1.75rem);
+    }
+
+    .pitch {
+      margin-top: auto;
+    }
+
+    .pitch .lead {
+      font-size: var(--text-md);
+    }
+
+    .pitch .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: clamp(16px, 2.6svh, 24px);
+    }
+
+    .pitch .btn-row > * {
+      justify-content: center;
+      min-height: 52px;
+    }
+
+    .pitch .btn-row > .btn-lg {
+      grid-column: 1 / -1;
+      min-height: 56px;
+    }
+
+    .console {
+      display: none;
+    }
+
+    /* The status may wrap to two lines: the live square stays with the first. */
+    .status {
+      align-items: flex-start;
+    }
+
+    .status .dot {
+      margin-top: 0.5em;
+      margin-top: calc((1lh - 6px) / 2);
+    }
+  }
+
+  /* Short phones (small screens, or tall browser bars): the value proposition yields its place in the hero. */
+  @media (max-width: 47.99rem) and (max-height: 640px) {
+    .pitch .lead {
+      display: none;
+    }
+  }
+
+  /* Landscape phones: the name and the actions are the hero; the statement repeats in the footer. */
+  @media (max-width: 47.99rem) and (max-height: 420px) {
+    .statement {
+      display: none;
+    }
+
+    .name {
+      font-size: min(15vw, 14svh);
+    }
+
+    .pitch .btn-row {
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+    }
+
+    .pitch .btn-row > .btn-lg {
+      grid-column: auto;
+    }
+  }
+
   /* ---------- 01: two lines of work ---------- */
   .areas {
     display: grid;
@@ -407,8 +504,10 @@ const count = (n: number) => `(${String(n).padStart(2, '0')})`;
     color: var(--color-muted);
   }
 
-  .area li:hover {
-    padding-left: var(--space-xs);
+  @media (hover: hover) {
+    .area li:hover {
+      padding-left: var(--space-xs);
+    }
   }
 
   .note {

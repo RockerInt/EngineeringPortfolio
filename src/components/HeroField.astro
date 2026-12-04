@@ -1,6 +1,6 @@
 ---
-// The home hero's backdrop. The static layer (light + a CSS monolith) is the real design on phones,
-// with Save-Data, without WebGL or before the script runs; the canvas fades in over it when the
+// The home hero's backdrop. The static layer (light + a CSS monolith) shows with Save-Data,
+// without WebGL or before the script runs (phones get one still WebGL frame); the canvas fades in over it when the
 // field starts (scripts/hero-field.ts). Purely decorative, so the whole element is hidden from assistive tech.
 ---
 
@@ -73,19 +73,20 @@
       linear-gradient(to top, var(--color-paper) 0%, transparent 30%);
   }
 
-  /* Portrait screens: the slab moves behind the text, so it steps back further. */
+  /* Portrait screens: the slab stands at the right edge, partly cut by it, as the 3D one does.
+     The scrim keeps the left column, where the text sits, dark. */
   @media (max-aspect-ratio: 23/20) {
     .slab {
-      left: 50%;
-      top: 46%;
-      width: 22vw;
-      height: 56%;
-      opacity: 0.55;
+      left: 94%;
+      top: 44%;
+      width: 26vw;
+      height: 60%;
     }
 
     .scrim {
       background:
-        linear-gradient(to bottom, rgb(2 2 2 / 0.35), rgb(2 2 2 / 0.7) 55%, var(--color-paper) 100%);
+        linear-gradient(90deg, rgb(2 2 2 / 0.78) 0%, rgb(2 2 2 / 0.45) 60%, rgb(2 2 2 / 0.15) 100%),
+        linear-gradient(to top, var(--color-paper) 0%, transparent 35%);
     }
   }
 </style>

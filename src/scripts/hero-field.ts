@@ -6,7 +6,7 @@
  * scene. This script fades the canvas in over it when, and only when, everything below holds:
  * a wide-enough viewport, no Save-Data, a WebGL context, and a shader that compiles.
  * It renders at native resolution within a pixel budget that halves on slow GPUs, pauses off-screen and in hidden tabs, and with reduced
- * motion draws a single still frame and listens to nothing.
+ * motion, and on phones, it draws a single still frame and listens to nothing: the real scene, at no ongoing cost.
  */
 
 const FRAG = `
@@ -117,7 +117,8 @@ const SLOW_FRAME_MS = 26;
 const MOUSE_EASE = 0.05;
 /** Frozen time for the reduced-motion still: a composed moment, monolith turned toward the light. */
 const STILL_TIME = 9;
-const MIN_WIDTH = '(min-width: 48rem)';
+/** Below this width (phones) the field is drawn once, still, instead of animated. */
+const ANIMATE_FROM = '(min-width: 48rem)';
 
 type Uniforms = Record<'uRes' | 'uTime' | 'uMouse' | 'uCenter', WebGLUniformLocation | null>;
 
@@ -155,10 +156,11 @@ function setupQuad(gl: WebGLRenderingContext, program: WebGLProgram): void {
 /** Where the monolith stands: right of the text on landscape screens, centred behind it otherwise. */
 function monolithCenter(width: number, height: number): [number, number] {
   const aspect = width / height;
-  return aspect > 1.15 ? [aspect * 0.26, 0] : [0, 0.05];
+  // Portrait: standing at the right edge, partly cut by it, beside the name rather than under the text.
+  return aspect > 1.15 ? [aspect * 0.26, 0] : [aspect * 0.42, 0.06];
 }
 
-function start(host: HTMLElement, canvas: HTMLCanvasElement): void {
+function start(host: HTMLElement, canvas: HTMLCanvasElement, still: boolean): void {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return;
   const program = createProgram(gl);
@@ -172,7 +174,6 @@ function start(host: HTMLElement, canvas: HTMLCanvasElement): void {
     uMouse: gl.getUniformLocation(program, 'uMouse'),
     uCenter: gl.getUniformLocation(program, 'uCenter'),
   };
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   let frame = 0;
   let visible = true;
@@ -262,9 +263,10 @@ function init(): void {
   const host = document.querySelector<HTMLElement>('[data-hero-field]');
   const canvas = host?.querySelector('canvas');
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  if (!host || !canvas || saveData || !matchMedia(MIN_WIDTH).matches) return;
+  if (!host || !canvas || saveData) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia(ANIMATE_FROM).matches;
   try {
-    start(host, canvas);
+    start(host, canvas, still);
   } catch (error) {
     // The static rendition stays in place; nothing else depends on the field.
     console.warn('[hero-field] disabled:', error);
