@@ -112,6 +112,13 @@ const Heading = `h${level ?? (wide ? 2 : 3)}` as const;
     filter: none;
   }
 
+  /* No hover on touch screens: captures show in full colour from the start. */
+  @media (hover: none) {
+    .fig :global(img) {
+      filter: none;
+    }
+  }
+
   .text {
     display: grid;
     gap: var(--space-md);

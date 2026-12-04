@@ -91,6 +91,13 @@
   --z-modal: 400;
 }
 
+/* Phones: mono metadata one step larger, so 11px uppercase never has to be read at arm's length. */
+@media (max-width: 47.99rem) {
+  :root {
+    --text-2xs: 0.75rem;
+  }
+}
+
 /* Print (résumé PDFs): the same roles on white paper, sentence-case heads, no atmosphere. */
 @media print {
   :root {

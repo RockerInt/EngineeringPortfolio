@@ -119,6 +119,12 @@ const d = t(lang);
     white-space: nowrap;
   }
 
+  @media (pointer: coarse) {
+    .list :global(a) {
+      min-height: 44px;
+    }
+  }
+
   .list :global(a:hover) {
     color: var(--color-ink);
     text-decoration: underline;

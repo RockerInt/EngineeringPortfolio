@@ -111,6 +111,19 @@ const tight = heading.split(/\s+/).some((word) => word.length > 12);
     text-decoration: none;
   }
 
+  @media (pointer: coarse) {
+    .crumbs a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .crumbs ol {
+      align-items: center;
+      gap: 0 var(--space-xs);
+    }
+  }
+
   .crumbs a:hover {
     color: var(--color-ink);
   }
